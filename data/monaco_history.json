@@ -1,0 +1,891 @@
+{
+  "generated": "2026-06-05T22:39:10.692735",
+  "years": [
+    2023,
+    2024,
+    2025
+  ],
+  "drivers": {
+    "ALB": {
+      "quali": [
+        {
+          "year": 2023,
+          "position": 13,
+          "gap_to_pole": 1.162,
+          "lap_time": 72.527
+        },
+        {
+          "year": 2024,
+          "position": 9,
+          "gap_to_pole": 0.678,
+          "lap_time": 70.948
+        },
+        {
+          "year": 2025,
+          "position": 10,
+          "gap_to_pole": 0.778,
+          "lap_time": 70.732
+        }
+      ],
+      "race": [
+        {
+          "year": 2023,
+          "position": 14,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        },
+        {
+          "year": 2024,
+          "position": 9,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        },
+        {
+          "year": 2025,
+          "position": 9,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        }
+      ]
+    },
+    "ALO": {
+      "quali": [
+        {
+          "year": 2023,
+          "position": 2,
+          "gap_to_pole": 0.084,
+          "lap_time": 71.449
+        },
+        {
+          "year": 2024,
+          "position": 14,
+          "gap_to_pole": 1.749,
+          "lap_time": 72.019
+        },
+        {
+          "year": 2025,
+          "position": 7,
+          "gap_to_pole": 0.97,
+          "lap_time": 70.924
+        }
+      ],
+      "race": [
+        {
+          "year": 2023,
+          "position": 2,
+          "dnf": false,
+          "won": false,
+          "podium": true
+        },
+        {
+          "year": 2024,
+          "position": 11,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        }
+      ]
+    },
+    "ANT": {
+      "quali": [
+        {
+          "year": 2025,
+          "position": 15,
+          "gap_to_pole": 1.926,
+          "lap_time": 71.88
+        }
+      ],
+      "race": [
+        {
+          "year": 2025,
+          "position": 18,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        }
+      ]
+    },
+    "BEA": {
+      "quali": [
+        {
+          "year": 2025,
+          "position": 17,
+          "gap_to_pole": 2.025,
+          "lap_time": 71.979
+        }
+      ],
+      "race": [
+        {
+          "year": 2025,
+          "position": 12,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        }
+      ]
+    },
+    "BOR": {
+      "quali": [
+        {
+          "year": 2025,
+          "position": 16,
+          "gap_to_pole": 1.948,
+          "lap_time": 71.902
+        }
+      ],
+      "race": [
+        {
+          "year": 2025,
+          "position": 14,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        }
+      ]
+    },
+    "BOT": {
+      "quali": [
+        {
+          "year": 2023,
+          "position": 15,
+          "gap_to_pole": 1.26,
+          "lap_time": 72.625
+        },
+        {
+          "year": 2024,
+          "position": 17,
+          "gap_to_pole": 2.242,
+          "lap_time": 72.512
+        }
+      ],
+      "race": [
+        {
+          "year": 2023,
+          "position": 11,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        },
+        {
+          "year": 2024,
+          "position": 13,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        }
+      ]
+    },
+    "COL": {
+      "quali": [
+        {
+          "year": 2025,
+          "position": 20,
+          "gap_to_pole": 2.643,
+          "lap_time": 72.597
+        }
+      ],
+      "race": [
+        {
+          "year": 2025,
+          "position": 13,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        }
+      ]
+    },
+    "DEV": {
+      "quali": [
+        {
+          "year": 2023,
+          "position": 12,
+          "gap_to_pole": 1.063,
+          "lap_time": 72.428
+        }
+      ],
+      "race": [
+        {
+          "year": 2023,
+          "position": 12,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        }
+      ]
+    },
+    "GAS": {
+      "quali": [
+        {
+          "year": 2023,
+          "position": 7,
+          "gap_to_pole": 0.568,
+          "lap_time": 71.933
+        },
+        {
+          "year": 2024,
+          "position": 10,
+          "gap_to_pole": 0.626,
+          "lap_time": 70.896
+        },
+        {
+          "year": 2025,
+          "position": 18,
+          "gap_to_pole": 2.04,
+          "lap_time": 71.994
+        }
+      ],
+      "race": [
+        {
+          "year": 2023,
+          "position": 7,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        },
+        {
+          "year": 2024,
+          "position": 10,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        }
+      ]
+    },
+    "HAD": {
+      "quali": [
+        {
+          "year": 2025,
+          "position": 6,
+          "gap_to_pole": 0.969,
+          "lap_time": 70.923
+        }
+      ],
+      "race": [
+        {
+          "year": 2025,
+          "position": 6,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        }
+      ]
+    },
+    "HAM": {
+      "quali": [
+        {
+          "year": 2023,
+          "position": 6,
+          "gap_to_pole": 0.36,
+          "lap_time": 71.725
+        },
+        {
+          "year": 2024,
+          "position": 7,
+          "gap_to_pole": 0.351,
+          "lap_time": 70.621
+        },
+        {
+          "year": 2025,
+          "position": 4,
+          "gap_to_pole": 0.428,
+          "lap_time": 70.382
+        }
+      ],
+      "race": [
+        {
+          "year": 2023,
+          "position": 4,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        },
+        {
+          "year": 2024,
+          "position": 7,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        },
+        {
+          "year": 2025,
+          "position": 5,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        }
+      ]
+    },
+    "HUL": {
+      "quali": [
+        {
+          "year": 2023,
+          "position": 18,
+          "gap_to_pole": 1.914,
+          "lap_time": 73.279
+        },
+        {
+          "year": 2025,
+          "position": 13,
+          "gap_to_pole": 1.642,
+          "lap_time": 71.596
+        }
+      ],
+      "race": [
+        {
+          "year": 2023,
+          "position": 17,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        },
+        {
+          "year": 2025,
+          "position": 16,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        }
+      ]
+    },
+    "LAW": {
+      "quali": [
+        {
+          "year": 2025,
+          "position": 9,
+          "gap_to_pole": 1.175,
+          "lap_time": 71.129
+        }
+      ],
+      "race": [
+        {
+          "year": 2025,
+          "position": 8,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        }
+      ]
+    },
+    "LEC": {
+      "quali": [
+        {
+          "year": 2023,
+          "position": 3,
+          "gap_to_pole": 0.106,
+          "lap_time": 71.471
+        },
+        {
+          "year": 2024,
+          "position": 1,
+          "gap_to_pole": 0.0,
+          "lap_time": 70.27
+        },
+        {
+          "year": 2025,
+          "position": 2,
+          "gap_to_pole": 0.109,
+          "lap_time": 70.063
+        }
+      ],
+      "race": [
+        {
+          "year": 2023,
+          "position": 6,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        },
+        {
+          "year": 2024,
+          "position": 1,
+          "dnf": false,
+          "won": true,
+          "podium": true
+        },
+        {
+          "year": 2025,
+          "position": 2,
+          "dnf": false,
+          "won": false,
+          "podium": true
+        }
+      ]
+    },
+    "MAG": {
+      "quali": [
+        {
+          "year": 2023,
+          "position": 17,
+          "gap_to_pole": 1.905,
+          "lap_time": 73.27
+        }
+      ],
+      "race": [
+        {
+          "year": 2023,
+          "position": 19,
+          "dnf": true,
+          "won": false,
+          "podium": false
+        }
+      ]
+    },
+    "NOR": {
+      "quali": [
+        {
+          "year": 2023,
+          "position": 10,
+          "gap_to_pole": 0.889,
+          "lap_time": 72.254
+        },
+        {
+          "year": 2024,
+          "position": 4,
+          "gap_to_pole": 0.272,
+          "lap_time": 70.542
+        },
+        {
+          "year": 2025,
+          "position": 1,
+          "gap_to_pole": 0.0,
+          "lap_time": 69.954
+        }
+      ],
+      "race": [
+        {
+          "year": 2023,
+          "position": 9,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        },
+        {
+          "year": 2024,
+          "position": 4,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        },
+        {
+          "year": 2025,
+          "position": 1,
+          "dnf": false,
+          "won": true,
+          "podium": true
+        }
+      ]
+    },
+    "OCO": {
+      "quali": [
+        {
+          "year": 2023,
+          "position": 4,
+          "gap_to_pole": 0.188,
+          "lap_time": 71.553
+        },
+        {
+          "year": 2024,
+          "position": 11,
+          "gap_to_pole": 1.015,
+          "lap_time": 71.285
+        },
+        {
+          "year": 2025,
+          "position": 8,
+          "gap_to_pole": 0.988,
+          "lap_time": 70.942
+        }
+      ],
+      "race": [
+        {
+          "year": 2023,
+          "position": 3,
+          "dnf": false,
+          "won": false,
+          "podium": true
+        },
+        {
+          "year": 2025,
+          "position": 7,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        }
+      ]
+    },
+    "PER": {
+      "quali": [
+        {
+          "year": 2023,
+          "position": 20,
+          "gap_to_pole": 2.485,
+          "lap_time": 73.85
+        },
+        {
+          "year": 2024,
+          "position": 16,
+          "gap_to_pole": 1.79,
+          "lap_time": 72.06
+        }
+      ],
+      "race": [
+        {
+          "year": 2023,
+          "position": 16,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        }
+      ]
+    },
+    "PIA": {
+      "quali": [
+        {
+          "year": 2023,
+          "position": 11,
+          "gap_to_pole": 1.03,
+          "lap_time": 72.395
+        },
+        {
+          "year": 2024,
+          "position": 2,
+          "gap_to_pole": 0.154,
+          "lap_time": 70.424
+        },
+        {
+          "year": 2025,
+          "position": 3,
+          "gap_to_pole": 0.175,
+          "lap_time": 70.129
+        }
+      ],
+      "race": [
+        {
+          "year": 2023,
+          "position": 10,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        },
+        {
+          "year": 2024,
+          "position": 2,
+          "dnf": false,
+          "won": false,
+          "podium": true
+        },
+        {
+          "year": 2025,
+          "position": 3,
+          "dnf": false,
+          "won": false,
+          "podium": true
+        }
+      ]
+    },
+    "RIC": {
+      "quali": [
+        {
+          "year": 2024,
+          "position": 12,
+          "gap_to_pole": 1.212,
+          "lap_time": 71.482
+        }
+      ],
+      "race": [
+        {
+          "year": 2024,
+          "position": 12,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        }
+      ]
+    },
+    "RUS": {
+      "quali": [
+        {
+          "year": 2023,
+          "position": 8,
+          "gap_to_pole": 0.599,
+          "lap_time": 71.964
+        },
+        {
+          "year": 2024,
+          "position": 5,
+          "gap_to_pole": 0.273,
+          "lap_time": 70.543
+        },
+        {
+          "year": 2025,
+          "position": 14,
+          "gap_to_pole": 1.553,
+          "lap_time": 71.507
+        }
+      ],
+      "race": [
+        {
+          "year": 2023,
+          "position": 5,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        },
+        {
+          "year": 2024,
+          "position": 5,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        },
+        {
+          "year": 2025,
+          "position": 11,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        }
+      ]
+    },
+    "SAI": {
+      "quali": [
+        {
+          "year": 2023,
+          "position": 5,
+          "gap_to_pole": 0.265,
+          "lap_time": 71.63
+        },
+        {
+          "year": 2024,
+          "position": 3,
+          "gap_to_pole": 0.248,
+          "lap_time": 70.518
+        },
+        {
+          "year": 2025,
+          "position": 11,
+          "gap_to_pole": 1.408,
+          "lap_time": 71.362
+        }
+      ],
+      "race": [
+        {
+          "year": 2023,
+          "position": 8,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        },
+        {
+          "year": 2024,
+          "position": 3,
+          "dnf": false,
+          "won": false,
+          "podium": true
+        },
+        {
+          "year": 2025,
+          "position": 10,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        }
+      ]
+    },
+    "SAR": {
+      "quali": [
+        {
+          "year": 2023,
+          "position": 16,
+          "gap_to_pole": 1.748,
+          "lap_time": 73.113
+        },
+        {
+          "year": 2024,
+          "position": 15,
+          "gap_to_pole": 1.75,
+          "lap_time": 72.02
+        }
+      ],
+      "race": [
+        {
+          "year": 2023,
+          "position": 18,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        },
+        {
+          "year": 2024,
+          "position": 15,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        }
+      ]
+    },
+    "STR": {
+      "quali": [
+        {
+          "year": 2023,
+          "position": 14,
+          "gap_to_pole": 1.258,
+          "lap_time": 72.623
+        },
+        {
+          "year": 2024,
+          "position": 13,
+          "gap_to_pole": 1.293,
+          "lap_time": 71.563
+        },
+        {
+          "year": 2025,
+          "position": 19,
+          "gap_to_pole": 2.609,
+          "lap_time": 72.563
+        }
+      ],
+      "race": [
+        {
+          "year": 2024,
+          "position": 14,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        },
+        {
+          "year": 2025,
+          "position": 15,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        }
+      ]
+    },
+    "TSU": {
+      "quali": [
+        {
+          "year": 2023,
+          "position": 9,
+          "gap_to_pole": 0.717,
+          "lap_time": 72.082
+        },
+        {
+          "year": 2024,
+          "position": 8,
+          "gap_to_pole": 0.588,
+          "lap_time": 70.858
+        },
+        {
+          "year": 2025,
+          "position": 12,
+          "gap_to_pole": 1.461,
+          "lap_time": 71.415
+        }
+      ],
+      "race": [
+        {
+          "year": 2023,
+          "position": 15,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        },
+        {
+          "year": 2024,
+          "position": 8,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        },
+        {
+          "year": 2025,
+          "position": 17,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        }
+      ]
+    },
+    "VER": {
+      "quali": [
+        {
+          "year": 2023,
+          "position": 1,
+          "gap_to_pole": 0.0,
+          "lap_time": 71.365
+        },
+        {
+          "year": 2024,
+          "position": 6,
+          "gap_to_pole": 0.297,
+          "lap_time": 70.567
+        },
+        {
+          "year": 2025,
+          "position": 5,
+          "gap_to_pole": 0.715,
+          "lap_time": 70.669
+        }
+      ],
+      "race": [
+        {
+          "year": 2023,
+          "position": 1,
+          "dnf": false,
+          "won": true,
+          "podium": true
+        },
+        {
+          "year": 2024,
+          "position": 6,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        },
+        {
+          "year": 2025,
+          "position": 4,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        }
+      ]
+    },
+    "ZHO": {
+      "quali": [
+        {
+          "year": 2023,
+          "position": 19,
+          "gap_to_pole": 2.158,
+          "lap_time": 73.523
+        },
+        {
+          "year": 2024,
+          "position": 18,
+          "gap_to_pole": 2.758,
+          "lap_time": 73.028
+        }
+      ],
+      "race": [
+        {
+          "year": 2023,
+          "position": 13,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        },
+        {
+          "year": 2024,
+          "position": 16,
+          "dnf": false,
+          "won": false,
+          "podium": false
+        }
+      ]
+    }
+  }
+}
