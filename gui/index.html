@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Monaco GP 2026 — Predictions</title>
+  <title>F1 2026 — Predictions</title>
   <style>
     :root {
       --bg: #0f0f13;
@@ -223,25 +223,113 @@
     .refresh-btn:hover { border-color: var(--accent); }
 
     .tabs-row { display: flex; align-items: center; }
+
+    .prob-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .prob-section h2 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .prob-row {
+      display: grid;
+      grid-template-columns: 3.5rem 1fr 4rem;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .prob-driver {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .prob-bar-wrap {
+      background: var(--surface2);
+      border-radius: 4px;
+      height: 22px;
+      overflow: hidden;
+    }
+
+    .prob-bar {
+      height: 100%;
+      border-radius: 4px;
+      min-width: 2px;
+      transition: width 0.4s ease;
+    }
+
+    .prob-pct {
+      font-family: "SF Mono", "Fira Code", monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .prob-cell {
+      min-width: 120px;
+    }
+
+    .prob-inline {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .prob-inline .prob-bar-wrap {
+      flex: 1;
+      height: 8px;
+    }
   </style>
 </head>
 <body>
   <header>
-    <h1>MONACO GRAND PRIX 2026 — PREDICTIONS</h1>
-    <p>Pre-race intelligence model · Qualifying &amp; Race forecast</p>
+    <h1>F1 2026 — PREDICTIONS</h1>
+    <p>Intelligence model · Standings &amp; win probabilities</p>
     <div class="meta" id="meta"></div>
   </header>
 
   <main>
     <div class="tabs-row">
       <div class="tabs">
-        <button class="tab active" data-panel="qualifying">Qualifying</button>
-        <button class="tab" data-panel="race">Main Race</button>
+        <button class="tab active" data-panel="sprint">Zandvoort Sprint</button>
+        <button class="tab" data-panel="qualifying">Monaco Qualifying</button>
+        <button class="tab" data-panel="race">Monaco Race</button>
       </div>
-      <button class="refresh-btn" onclick="loadData()">Refresh</button>
+      <button class="refresh-btn" onclick="loadAll()">Refresh</button>
     </div>
 
-    <div id="qualifying" class="panel active">
+    <div id="sprint" class="panel active">
+      <div class="summary" id="sprint-summary"></div>
+      <div class="prob-section">
+        <h2>Win Probability</h2>
+        <div id="win-prob-chart"></div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Pos</th>
+            <th>Driver</th>
+            <th>Team</th>
+            <th>Win %</th>
+            <th>Predicted Lap</th>
+            <th>Gap</th>
+            <th>Grid</th>
+          </tr>
+        </thead>
+        <tbody id="sprint-body"></tbody>
+      </table>
+    </div>
+
+    <div id="qualifying" class="panel">
       <div class="summary" id="quali-summary"></div>
       <table>
         <thead>
@@ -288,6 +376,81 @@
   </footer>
 
   <script>
+    function fmtPct(prob) {
+      return `${(prob * 100).toFixed(1)}%`;
+    }
+
+    function renderWinProbChart(containerId, drivers, maxBars = 10) {
+      const top = drivers.slice(0, maxBars);
+      const maxProb = top[0]?.win_probability || 1;
+      document.getElementById(containerId).innerHTML = top.map(d => `
+        <div class="prob-row">
+          <div class="prob-driver" style="color:${d.team_color}">${d.acronym}</div>
+          <div class="prob-bar-wrap">
+            <div class="prob-bar" style="width:${(d.win_probability / maxProb) * 100}%; background:${d.team_color}"></div>
+          </div>
+          <div class="prob-pct">${fmtPct(d.win_probability)}</div>
+        </div>`).join("");
+    }
+
+    function sprintRow(d, leaderLap) {
+      const gap = d.predicted_mean_lap - leaderLap;
+      return `<tr>
+        <td class="pos ${posClass(d.predicted_position)}">${d.predicted_position}</td>
+        <td>
+          <div class="driver-cell">
+            <div class="team-bar" style="background:${d.team_color}"></div>
+            <div>
+              <div class="acronym">${d.acronym}</div>
+              <div class="fullname">${d.full_name}</div>
+            </div>
+          </div>
+        </td>
+        <td>${d.team}</td>
+        <td class="prob-cell">
+          <div class="prob-inline">
+            <div class="prob-bar-wrap">
+              <div class="prob-bar" style="width:${Math.max(d.win_probability * 100, 1)}%; background:${d.team_color}"></div>
+            </div>
+            <span class="prob-pct">${fmtPct(d.win_probability)}</span>
+          </div>
+        </td>
+        <td class="lap-time">${fmtLap(d.predicted_mean_lap)}</td>
+        <td class="gap">${fmtGap(gap)}</td>
+        <td>P${d.grid_position}</td>
+      </tr>`;
+    }
+
+    function renderSprint(data) {
+      const preds = data.predictions;
+      const probs = data.win_probabilities;
+      const leader = preds[0];
+
+      document.getElementById("sprint-summary").innerHTML = `
+        <div class="card">
+          <div class="label">Most Likely Winner</div>
+          <div class="value" style="color:${probs[0].team_color}">${probs[0].acronym}</div>
+          <div class="sub">${probs[0].team} · ${fmtPct(probs[0].win_probability)}</div>
+        </div>
+        <div class="card">
+          <div class="label">Predicted P1</div>
+          <div class="value" style="color:${leader.team_color}">${leader.acronym}</div>
+          <div class="sub">${leader.team}</div>
+        </div>
+        <div class="card">
+          <div class="label">Leader Avg Lap</div>
+          <div class="value lap-time">${fmtLap(leader.predicted_mean_lap)}</div>
+        </div>
+        <div class="card">
+          <div class="label">Simulations</div>
+          <div class="value">${(data.model.monte_carlo_simulations || 0).toLocaleString()}</div>
+          <div class="sub">σ = ${data.model.score_sigma ?? "—"}</div>
+        </div>`;
+
+      renderWinProbChart("win-prob-chart", probs);
+      document.getElementById("sprint-body").innerHTML = preds.map(d => sprintRow(d, leader.predicted_mean_lap)).join("");
+    }
+
     function fmtLap(seconds) {
       const m = Math.floor(seconds / 60);
       const s = (seconds % 60).toFixed(3).padStart(6, "0");
@@ -412,7 +575,7 @@
       document.getElementById("race-body").innerHTML = r.map(d => driverRow(d, true)).join("");
     }
 
-    async function loadData() {
+    async function loadMonaco() {
       document.getElementById("quali-body").innerHTML = `<tr><td colspan="11" class="loading">Loading predictions…</td></tr>`;
       try {
         const res = await fetch("/api/predictions");
@@ -421,6 +584,31 @@
       } catch (e) {
         document.getElementById("quali-body").innerHTML = `<tr><td colspan="11" class="loading">Failed to load: ${e.message}</td></tr>`;
       }
+    }
+
+    async function loadSprint() {
+      document.getElementById("sprint-body").innerHTML = `<tr><td colspan="7" class="loading">Loading sprint predictions…</td></tr>`;
+      try {
+        const res = await fetch("/api/sprint-predictions");
+        const data = await res.json();
+        renderSprint(data);
+        const meta = document.getElementById("meta");
+        meta.innerHTML = `
+          <span>${data.event}</span>
+          <span>Generated: ${new Date(data.generated).toLocaleString()}</span>
+          <span>Data through: ${data.data_through}</span>
+          <span>Win model: ${data.model.win_probability_method} (${data.model.monte_carlo_simulations?.toLocaleString()} sims)</span>`;
+      } catch (e) {
+        document.getElementById("sprint-body").innerHTML = `<tr><td colspan="7" class="loading">Failed to load: ${e.message}</td></tr>`;
+      }
+    }
+
+    async function loadAll() {
+      await Promise.all([loadSprint(), loadMonaco()]);
+    }
+
+    async function loadData() {
+      await loadMonaco();
     }
 
     document.querySelectorAll(".tab").forEach(tab => {
@@ -432,7 +620,7 @@
       });
     });
 
-    loadData();
+    loadAll();
   </script>
 </body>
 </html>
