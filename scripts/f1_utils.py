@@ -65,11 +65,8 @@ def monte_carlo_win_probabilities(scores, n_sims=15000, sigma=1.0, seed=42):
     ids = list(scores.keys())
     wins = {driver_id: 0 for driver_id in ids}
     for _ in range(n_sims):
-        ranked = sorted(
-            ((driver_id, scores[driver_id] + rng.gauss(0, sigma)) for driver_id in ids),
-            key=lambda item: item[1],
-        )
-        wins[ranked[0][0]] += 1
+        winner = min(ids, key=lambda driver_id: scores[driver_id] + rng.gauss(0, sigma))
+        wins[winner] += 1
     return {driver_id: wins[driver_id] / n_sims for driver_id in ids}
 
 
@@ -87,4 +84,5 @@ def enable_fastf1_cache():
     cache = ROOT / "data" / "fastf1_cache"
     cache.mkdir(parents=True, exist_ok=True)
     fastf1.Cache.enable_cache(str(cache))
+    fastf1.set_log_level("WARNING")
     return fastf1
