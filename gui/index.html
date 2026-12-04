@@ -254,6 +254,93 @@
     }
     .prob-inline { display: flex; align-items: center; gap: 0.4rem; min-width: 110px; }
     .prob-inline .prob-bar-wrap { flex: 1; height: 7px; }
+    .badge { font-size: 0.68rem; font-weight: 700; padding: 0.15rem 0.45rem; border-radius: 3px; text-transform: uppercase; }
+    .badge-HIGH { background: #1a3d2a; color: #4ade80; }
+    .badge-MEDIUM { background: #3d3a1a; color: #facc15; }
+    .badge-LOW { background: #3d1a1a; color: #f87171; }
+    .tag-soon { background: var(--surface2); color: var(--muted); }
+
+    /* ---- Strategy & Sectors tab ---- */
+    .viz {
+      --seq-0: #20202b; --seq-1: #0e3d7e; --seq-2: #0f4a96; --seq-3: #1b64be; --seq-4: #257de0;
+      --div-neg: #b8393a; --div-pos: #1b64be; --div-mid: #383838;
+      --c-soft: #e24d8b; --c-medium: #d28e05; --c-hard: #338ced; --c-inter: #0aac23;
+      --ink-on-mark: #0f0f13;
+    }
+    .section { margin-top: 2rem; }
+    .section h2 { font-size: 1.05rem; font-weight: 700; letter-spacing: 0.02em; }
+    .section .lede { color: var(--muted); font-size: 0.82rem; margin: 0.3rem 0 0.9rem; max-width: 80ch; line-height: 1.45; }
+    .controls { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.9rem; }
+    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    .seg button {
+      background: var(--surface); color: var(--muted); border: 0; border-right: 1px solid var(--border);
+      padding: 0.4rem 0.85rem; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .seg button:last-child { border-right: 0; }
+    .seg button:hover { color: var(--text); }
+    .seg button[aria-pressed="true"] { background: var(--surface2); color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+    select.pick {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 0.4rem 0.6rem; font-size: 0.82rem;
+    }
+    .controls label { font-size: 0.75rem; color: var(--muted); }
+    .scroll-x { overflow-x: auto; }
+    .num { font-family: "SF Mono", "Fira Code", monospace; font-variant-numeric: tabular-nums; }
+    td.heat { text-align: right; white-space: nowrap; border-left: 2px solid var(--surface); }
+    td.heat .t { font-weight: 600; }
+    td.heat .g { display: block; font-size: 0.72rem; opacity: 0.8; }
+    td.heat.best .t::after { content: " ★"; }
+    td.r, th.r { text-align: right; }
+    .legend { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; font-size: 0.74rem; color: var(--muted); margin-top: 0.6rem; }
+    .legend .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 0.3rem; }
+    .ramp { display: inline-flex; vertical-align: -2px; margin: 0 0.35rem; }
+    .ramp i { width: 18px; height: 12px; display: block; }
+    .two-col { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem; align-items: start; }
+    @media (max-width: 1180px) { .two-col { grid-template-columns: minmax(0, 1fr); } }
+    .chart-card { overflow-x: auto; }
+    .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.2rem; }
+    .chart-card h3 { font-size: 0.85rem; font-weight: 600; }
+    .chart-card .cap { font-size: 0.74rem; color: var(--muted); margin: 0.2rem 0 0.6rem; }
+    svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+    svg.chart text { fill: var(--muted); font-size: 11px; font-family: inherit; }
+    svg.chart .lbl { fill: var(--text); font-weight: 600; }
+    .weather { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; }
+    .plan { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) 9rem; gap: 0.8rem; align-items: center; padding: 0.55rem 0; border-top: 1px solid var(--border); }
+    .plan:first-child { border-top: 0; }
+    .plan .code { font-weight: 700; }
+    .plan .meta2 { font-size: 0.74rem; color: var(--muted); }
+    .plan .delta { text-align: right; font-size: 0.85rem; }
+    .bar { display: flex; gap: 2px; height: 26px; }
+    .bar .stint {
+      border-radius: 4px; color: var(--ink-on-mark); font-size: 0.74rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; min-width: 0;
+    }
+    .c-SOFT { background: var(--c-soft); }
+    .c-MEDIUM { background: var(--c-medium); }
+    .c-HARD { background: var(--c-hard); }
+    .c-INTERMEDIATE { background: repeating-linear-gradient(45deg, var(--c-inter) 0 6px, #078a1c 6px 12px); }
+    .axis-laps { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); margin: 0.3rem 9.8rem 0 6.3rem; }
+    .callouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .tip {
+      position: fixed; z-index: 10; pointer-events: none; background: #0b0b0f; color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px; padding: 0.45rem 0.6rem; font-size: 0.76rem;
+      line-height: 1.45; max-width: 260px; box-shadow: 0 4px 14px rgba(0,0,0,0.5); display: none; white-space: pre-line;
+    }
+    details.assume { margin-top: 2rem; color: var(--muted); font-size: 0.8rem; }
+    details.assume summary { cursor: pointer; color: var(--text); font-weight: 600; }
+    details.assume li { margin: 0.4rem 0 0 1.1rem; line-height: 1.45; }
+    .notice { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1.2rem; color: var(--muted); }
+    .notice code { color: var(--text); }
+    @media (max-width: 760px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; max-height: 190px; border-right: 0; border-bottom: 1px solid var(--border); }
+      .content { max-height: none; padding: 1rem; }
+      .session-tabs, .seg { flex-wrap: wrap; }
+      .content > table { display: block; overflow-x: auto; }
+      .plan { grid-template-columns: 1fr; gap: 0.3rem; }
+      .plan .delta { text-align: left; }
+      .axis-laps { margin: 0.3rem 0 0; }
+    }
   </style>
 </head>
 <body>
@@ -275,11 +362,14 @@
       <h2>2026 Season</h2>
       <div id="calendar-list"></div>
     </aside>
-    <main class="content" id="main-content">
+    <main class="content viz" id="main-content">
       <div class="loading">Loading calendar…</div>
     </main>
   </div>
 
+  <div class="tip" id="tip" role="tooltip"></div>
+
+  <!--BOOT_DATA-->
   <script>
     let dashboard = null;
     let selectedRound = null;
@@ -343,6 +433,19 @@
         </div>`).join("");
     }
 
+    function calendarEntry(round) {
+      return dashboard?.calendar?.find(c => c.round === round);
+    }
+
+    function sessionTabsHtml(active, avail, round) {
+      const entry = calendarEntry(round ?? selectedRound);
+      const tab = (key, label) => `<button class="tab ${active === key ? "active" : ""}"
+        ${!avail.includes(key) ? "disabled" : ""} onclick="selectSession('${key}')">${label}</button>`;
+      return `<div class="session-tabs">${tab("sprint", "Sprint")}${tab("race", "Grand Prix")}
+        ${entry?.has_insights ? `<button class="tab ${active === "insights" ? "active" : ""}"
+          onclick="selectSession('insights')">Strategy &amp; Sectors</button>` : ""}</div>`;
+    }
+
     function renderDetail(data) {
       const main = document.getElementById("main-content");
       if (data.error || data.message) {
@@ -360,15 +463,7 @@
       const topProb = probs[0];
       const avail = data.available_sessions || [];
 
-      const sessionTabs = `
-        <div class="session-tabs">
-          <button class="tab ${data.session_key === "sprint" ? "active" : ""}"
-            ${!avail.includes("sprint") ? "disabled" : ""}
-            onclick="selectSession('sprint')">Sprint</button>
-          <button class="tab ${data.session_key === "race" ? "active" : ""}"
-            ${!avail.includes("race") ? "disabled" : ""}
-            onclick="selectSession('race')">Grand Prix</button>
-        </div>`;
+      const sessionTabs = sessionTabsHtml(data.session_key, avail, data.round);
 
       const summary = `
         <div class="summary">
@@ -468,30 +563,82 @@
       document.getElementById("meta").innerHTML = parts.join("");
     }
 
-    async function loadRound(round, session, refresh = false) {
-      const params = new URLSearchParams({ round, refresh: refresh ? "1" : "0" });
-      if (session) params.set("session", session);
-      const res = await fetch(`/api/race?${params}`);
-      return res.json();
+    // Round details are cached in the page, so going back to a round is instant.
+    const detailCache = new Map();
+    function loadRound(round, session) {
+      const key = `${round}|${session || ""}`;
+      if (!detailCache.has(key)) {
+        const params = new URLSearchParams({ round });
+        if (session) params.set("session", session);
+        const p = fetch(`/api/race?${params}`).then(res => res.json());
+        p.catch(() => detailCache.delete(key));
+        detailCache.set(key, p);
+      }
+      return detailCache.get(key);
     }
+
+    let viewToken = 0;   // ignore responses for a view the user has already left
 
     async function selectRound(round, session = null) {
       selectedRound = round;
       renderCalendar();
-      const entry = dashboard.calendar.find(c => c.round === round);
+      const entry = calendarEntry(round);
+      if (session === "insights" && !entry?.has_insights) session = null;
       selectedSession = session || entry?.default_session;
-      document.getElementById("main-content").innerHTML = '<div class="loading">Loading…</div>';
-      const detail = await loadRound(round, selectedSession, false);
-      if (detail.session_key) selectedSession = detail.session_key;
-      renderDetail(detail);
+      if (selectedSession === "insights") return showInsights(round);
+      const token = ++viewToken;
+      const pending = loadRound(round, selectedSession);
+      const timer = setTimeout(() => {
+        if (token === viewToken) document.getElementById("main-content").innerHTML = '<div class="loading">Loading…</div>';
+      }, 120);
+      try {
+        const detail = await pending;
+        if (token !== viewToken) return;
+        if (detail.session_key) selectedSession = detail.session_key;
+        renderDetail(detail);
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     async function selectSession(session) {
       if (!selectedRound) return;
-      selectedSession = session;
-      document.querySelectorAll(".session-tabs .tab").forEach(t => t.classList.remove("active"));
-      const detail = await loadRound(selectedRound, session, false);
-      renderDetail(detail);
+      await selectRound(selectedRound, session);
+    }
+
+    // ---------- Strategy & Sectors data ----------
+    const insightsCache = new Map();
+    function fetchInsights(round) {
+      if (!insightsCache.has(round)) {
+        const p = fetch(`/api/insights?round=${round}`).then(async res => {
+          const body = await res.json();
+          if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+          return body;
+        });
+        p.catch(() => insightsCache.delete(round));
+        insightsCache.set(round, p);
+      }
+      return insightsCache.get(round);
+    }
+
+    async function showInsights(round) {
+      const token = ++viewToken;
+      const entry = calendarEntry(round);
+      const main = document.getElementById("main-content");
+      main.innerHTML = `
+        <h2 style="margin-bottom:0.25rem">${esc(entry.name)}<span class="badge-forecast">PRE-RACE MODEL</span></h2>
+        <p style="color:var(--muted);font-size:0.82rem;margin-bottom:1rem">Qualifying sectors, tyre degradation and race strategy, built from practice and qualifying</p>
+        ${sessionTabsHtml("insights", entry.available_sessions || [], round)}
+        <div id="insights-root"><div class="loading">Loading strategy and sector data…</div></div>`;
+      try {
+        const data = await fetchInsights(round);
+        if (token !== viewToken) return;
+        renderInsights(data);
+      } catch (e) {
+        if (token !== viewToken) return;
+        document.getElementById("insights-root").innerHTML =
+          `<div class="notice">Strategy &amp; Sectors data is unavailable.<br>${esc(e.message)}</div>`;
+      }
     }
 
     function setButtonsBusy(busy, label) {
@@ -521,6 +668,8 @@
 
     async function applyDashboardResponse(dash, metaNote) {
       dashboard = dash;
+      detailCache.clear();
+      insightsCache.clear();
       updateMeta(metaNote || "");
       renderCalendar();
       const round = selectedRound ?? dashboard.default_round;
@@ -564,7 +713,346 @@
       }
     }
 
-    loadDashboard();
+    function prefetchInsights() {
+      const first = dashboard?.calendar?.find(c => c.has_insights);
+      if (first) fetchInsights(first.round);
+    }
+
+    // First paint: the server inlines the calendar and the default round, so no request is needed.
+    (function start() {
+      const el = document.getElementById("boot-data");
+      let boot = null;
+      try { boot = el && JSON.parse(el.textContent); } catch (e) { boot = null; }
+      if (!boot?.dashboard?.calendar?.length || !boot.detail) { loadDashboard(); return; }
+      dashboard = boot.dashboard;
+      selectedRound = boot.detail.round;
+      selectedSession = boot.detail.session_key;
+      detailCache.set(`${selectedRound}|${selectedSession || ""}`, Promise.resolve(boot.detail));
+      updateMeta("");
+      renderCalendar();
+      renderDetail(boot.detail);
+    })();
+    // Fetch the heavier tab's data once the page is idle, so opening it is instant.
+    (window.requestIdleCallback || (cb => setTimeout(cb, 200)))(prefetchInsights);
+
+    // ---------- Strategy & Sectors tab ----------
+    const SECTORS = ["s1", "s2", "s3"];
+    const COMPOUND_NAME = { SOFT: "Soft", MEDIUM: "Medium", HARD: "Hard", INTERMEDIATE: "Intermediate" };
+    const COMPOUND_VAR = { SOFT: "--c-soft", MEDIUM: "--c-medium", HARD: "--c-hard", INTERMEDIATE: "--c-inter" };
+    const ui = { sectorView: "actual", scenario: "expected", team: null };
+
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+    const sec = v => (v == null ? "—" : v.toFixed(3));
+    const signed = (v, d = 3) => (v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d));
+
+    function card(label, value, sub, color) {
+      return `<div class="card"><div class="label">${label}</div>
+        <div class="value"${color ? ` style="color:${color}"` : ""}>${value}</div>
+        ${sub ? `<div class="sub">${sub}</div>` : ""}</div>`;
+    }
+
+    function driverCell(d) {
+      return `<div class="driver-cell"><div class="team-bar" style="background:${d.team_color}"></div>
+        <div><div class="acronym">${esc(d.acronym)}</div><div class="fullname">${esc(d.team)}</div></div></div>`;
+    }
+
+    function seqStep(strength) {            // 0 = far from the fastest, 1 = fastest
+      return `var(--seq-${Math.max(0, Math.min(4, Math.round(strength * 4)))})`;
+    }
+
+    function sectorTable(S) {
+      const view = ui.sectorView;
+      const rows = S.drivers.filter(d => (view === "error" ? d.error : d[view]));
+      if (!rows.length) return `<div class="notice">No ${view} sector data yet.</div>`;
+
+      let body;
+      if (view === "error") {
+        const max = Math.max(...rows.flatMap(d => SECTORS.map(k => Math.abs(d.error[k])))) || 1;
+        body = rows.map(d => {
+          const cells = SECTORS.map(k => {
+            const e = d.error[k], a = Math.min(1, Math.abs(e) / max);
+            const col = e >= 0 ? "var(--div-pos)" : "var(--div-neg)";
+            return `<td class="heat num" style="background:color-mix(in srgb, ${col} ${Math.round(a * 100)}%, var(--div-mid))"
+              data-tip="${esc(d.acronym)} ${k.toUpperCase()}\nPredicted ${sec(d.predicted[k])}\nActual ${sec(d.actual[k])}\nActual was ${Math.abs(e).toFixed(3)}s ${e >= 0 ? "faster" : "slower"} than predicted">
+              <span class="t">${signed(e)}</span></td>`;
+          }).join("");
+          return `<tr><td class="pos">${d.position ?? "—"}</td><td>${driverCell(d)}</td>${cells}
+            <td class="r num">${fmtLap(d.predicted.lap)}</td><td class="r num">${d.actual.lap ? fmtLap(d.actual.lap) : "—"}</td>
+            <td class="r num">${signed(d.error.lap)}</td></tr>`;
+        }).join("");
+        return `<div class="scroll-x"><table><thead><tr><th>Pos</th><th>Driver</th>
+          <th class="r">S1 error</th><th class="r">S2 error</th><th class="r">S3 error</th>
+          <th class="r">Predicted lap</th><th class="r">Actual lap</th><th class="r">Lap error</th></tr></thead>
+          <tbody>${body}</tbody></table></div>
+          <div class="legend"><span><span class="sw" style="background:var(--div-pos)"></span>Driver beat the practice-based prediction</span>
+          <span><span class="sw" style="background:var(--div-mid)"></span>On prediction</span>
+          <span><span class="sw" style="background:var(--div-neg)"></span>Driver was slower than predicted</span></div>`;
+      }
+
+      const maxGap = {};
+      SECTORS.forEach(k => {
+        const gaps = rows.map(d => d[view].gaps[k]).sort((a, b) => a - b);
+        maxGap[k] = gaps[Math.floor(gaps.length * 0.9)] || 1;   // 90th pct so one outlier can't flatten the scale
+      });
+      body = rows.map(d => {
+        const v = d[view];
+        const cells = SECTORS.map(k => {
+          const gap = v.gaps[k], strength = 1 - Math.min(1, gap / maxGap[k]);
+          const trend = Object.entries(d.trend).map(([n, t]) => `${n} ${sec(t[SECTORS.indexOf(k)])}`).join("\n");
+          return `<td class="heat num${gap === 0 ? " best" : ""}" style="background:${seqStep(strength)}"
+            data-tip="${esc(d.acronym)} ${k.toUpperCase()} · rank ${v.ranks[k]}\n${trend}">
+            <span class="t">${sec(v[k])}</span><span class="g">${gap === 0 ? "fastest" : "+" + gap.toFixed(3)}</span></td>`;
+        }).join("");
+        const tail = view === "actual"
+          ? `<td class="r num">${fmtLap(v.ideal)}</td><td class="r num">${v.lap ? fmtLap(v.lap) : "—"}</td>
+             <td class="r num">${v.left == null ? "—" : v.left === 0 ? "0.000" : "+" + v.left.toFixed(3)}</td>`
+          : `<td class="r num">${fmtLap(v.lap)}</td>
+             <td class="r num">${d.actual && d.actual.lap ? fmtLap(d.actual.lap) : "—"}</td>
+             <td class="r num">${d.error ? signed(d.error.lap) : "—"}</td>`;
+        return `<tr><td class="pos">${d.position ?? "—"}</td><td>${driverCell(d)}</td>${cells}${tail}</tr>`;
+      }).join("");
+      const head = view === "actual"
+        ? `<th class="r">Ideal lap</th><th class="r">Best lap</th><th class="r">Left on table</th>`
+        : `<th class="r">Predicted lap</th><th class="r">Actual lap</th><th class="r">Error</th>`;
+      return `<div class="scroll-x"><table><thead><tr><th>Pos</th><th>Driver</th>
+        <th class="r">Sector 1</th><th class="r">Sector 2</th><th class="r">Sector 3</th>${head}</tr></thead>
+        <tbody>${body}</tbody></table></div>
+        <div class="legend"><span>Gap to fastest in sector: far
+          <span class="ramp">${[0, 1, 2, 3, 4].map(i => `<i style="background:var(--seq-${i})"></i>`).join("")}</span>close</span>
+          <span>★ fastest in that sector</span><span>Hover a cell for the driver's FP1 → qualifying times</span></div>`;
+    }
+
+    function degChart(T) {
+      const W = 520, H = 250, m = { l: 40, r: 64, t: 10, b: 34 };
+      const maxAge = 70, comps = ["SOFT", "MEDIUM", "HARD"];
+      const loss = (c, age) => {
+        const p = T.compounds[c], over = age - p.life_laps;
+        return p.pace_offset + p.deg_per_lap * age + (over > 0 ? 0.02 * over * over : 0);
+      };
+      const maxY = 4;
+      const x = a => m.l + (a / maxAge) * (W - m.l - m.r);
+      const y = v => H - m.b - (Math.min(v, maxY) / maxY) * (H - m.t - m.b);
+      let g = "";
+      for (let v = 0; v <= maxY; v++) {
+        g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)" stroke-width="1"/>
+              <text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">+${v}s</text>`;
+      }
+      for (let a = 0; a <= maxAge; a += 10) g += `<text x="${x(a)}" y="${H - m.b + 16}" text-anchor="middle">${a}</text>`;
+      g += `<text x="${(m.l + W - m.r) / 2}" y="${H - 2}" text-anchor="middle">Tyre age (laps)</text>`;
+      let lines = "", ends = [];
+      comps.forEach(c => {
+        const pts = [];
+        for (let a = 0; a <= maxAge; a++) { const v = loss(c, a); if (v > maxY) break; pts.push([a, v]); }
+        const col = `var(${COMPOUND_VAR[c]})`;
+        lines += `<polyline fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" points="${pts.map(p => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(" ")}"/>`;
+        const life = T.compounds[c].life_laps;
+        if (life <= maxAge && loss(c, life) <= maxY) {
+          lines += `<circle cx="${x(life)}" cy="${y(loss(c, life))}" r="4.5" fill="${col}" stroke="var(--surface)" stroke-width="2"/>`;
+        }
+        const last = pts[pts.length - 1];
+        ends.push({ c, x: x(last[0]), y: y(last[1]) });
+      });
+      ends.sort((a, b) => a.y - b.y);
+      for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
+      const labels = ends.map(e => `<text class="lbl" x="${Math.min(e.x + 8, W - m.r + 6)}" y="${e.y + 4}">${COMPOUND_NAME[e.c]}</text>`).join("");
+      return `<svg class="chart" id="deg-chart" viewBox="0 0 ${W} ${H}" role="img"
+        aria-label="Estimated lap-time loss by tyre age for soft, medium and hard tyres">
+        ${g}${lines}${labels}
+        <line id="deg-cross" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="var(--muted)" stroke-width="1" visibility="hidden"/>
+        <rect id="deg-hit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/>
+      </svg>`;
+    }
+
+    function tyreSection(T) {
+      const rows = ["SOFT", "MEDIUM", "HARD"].map(c => {
+        const p = T.compounds[c];
+        return `<tr><td><span class="sw" style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(${COMPOUND_VAR[c]});margin-right:.4rem"></span>${COMPOUND_NAME[c]}</td>
+          <td class="r num">${p.deg_per_lap.toFixed(3)}</td><td class="r num">${p.life_laps}</td>
+          <td class="r num">${p.pace_offset ? "+" + p.pace_offset.toFixed(2) : "ref"}</td>
+          <td><span class="badge badge-${p.confidence}" data-tip="${esc(p.source)}\nLife: ${esc(p.life_source)}\nPace gap: ${esc(p.offset_source)}">${p.confidence}</span></td></tr>`;
+      }).join("");
+      const maxIdx = Math.max(...T.teams.map(t => Math.abs(t.index - 1)), 0.01);
+      const teams = T.teams.map(t => {
+        const d = t.index - 1, w = Math.abs(d) / maxIdx * 50;
+        const style = d < 0 ? `right:50%;width:${w}%;background:var(--div-pos);border-radius:4px 0 0 4px`
+                            : `left:50%;width:${w}%;background:var(--div-neg);border-radius:0 4px 4px 0`;
+        return `<tr data-tip="${esc(t.team)}\nWear ${Math.abs(d * 100).toFixed(0)}% ${d < 0 ? "lower" : "higher"} than the field\n${t.stints} race stints">
+          <td style="white-space:nowrap">${esc(t.team)}</td>
+          <td style="width:55%"><div style="position:relative;height:14px;border-left:0">
+            <div style="position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--border)"></div>
+            <div style="position:absolute;top:0;bottom:0;${style}"></div></div></td>
+          <td class="r num">${signed(d * 100, 0)}%</td></tr>`;
+      }).join("");
+      const runs = T.monaco_long_runs.length
+        ? T.monaco_long_runs.map(r => `<tr><td>${esc(r.driver)}</td><td>${COMPOUND_NAME[r.compound]}</td><td>${r.session}</td>
+            <td class="r num">${r.laps}</td><td class="r num">${signed(r.deg_per_lap)}</td></tr>`).join("")
+        : `<tr><td colspan="5">No steady long runs found.</td></tr>`;
+      return `<div class="two-col">
+        <div class="chart-card"><h3>Lap-time loss as the tyre ages</h3>
+          <div class="cap">Seconds slower than a new soft, race trim. The dot marks the estimated end of useful life.</div>
+          ${degChart(T)}
+          <table style="margin-top:.8rem"><thead><tr><th>Compound</th><th class="r">Deg s/lap</th><th class="r">Life (laps)</th>
+            <th class="r">Pace gap</th><th>Confidence</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <div>
+          <div class="chart-card"><h3>Team tyre wear vs the field</h3>
+            <div class="cap">From race stints at the five earlier 2026 rounds. Left of centre is kinder on tyres.</div>
+            <table><tbody>${teams}</tbody></table></div>
+          <div class="chart-card" style="margin-top:1rem"><h3>Clean Monaco long runs</h3>
+            <div class="cap">Fuel-corrected. Few runs qualify because practice traffic breaks up most stints.</div>
+            <table><thead><tr><th>Driver</th><th>Tyre</th><th>Session</th><th class="r">Laps</th><th class="r">Deg s/lap</th></tr></thead>
+            <tbody>${runs}</tbody></table></div>
+        </div></div>`;
+    }
+
+    function weatherSection(Wx) {
+      const cards = Wx.sessions.map(s => card(
+        s.session,
+        `${s.track_temp.mean.toFixed(0)}°C <span style="font-size:.8rem;color:var(--muted);font-weight:400">track</span>`,
+        `Air ${s.air_temp.mean.toFixed(0)}°C · humidity ${Math.round(s.humidity)}% · ${s.rain_share > 0 ? `rain in ${Math.round(s.rain_share * 100)}% of readings` : "dry"}`
+      )).join("");
+      const notice = Wx.rain_risk_notice
+        ? card("FIA race-day notice", `<span style="font-size:1rem">${esc(Wx.rain_risk_notice)}</span>`, "Issued before the start")
+        : "";
+      return `<div class="weather">${cards}${notice}</div>`;
+    }
+
+    function strategyBody(St) {
+      const team = St.teams.find(t => t.team === ui.team) || St.teams[0];
+      const sc = St.scenarios.find(s => s.id === ui.scenario);
+      const res = team.scenarios[sc.id];
+      const plans = res.plans.map((p, i) => {
+        const segs = p.stints.map(s => `<div class="stint c-${s.compound}" style="flex:${s.laps} 1 0"
+          data-tip="${COMPOUND_NAME[s.compound]}\nLaps ${s.from}–${s.to} (${s.laps} laps)">${s.compound[0]} ${s.laps}</div>`).join("");
+        const pits = p.pit_laps.length ? `Pit lap ${p.pit_laps.join(" and ")}` : "No stop";
+        return `<div class="plan"><div><div class="code">${i === 0 ? "Fastest" : "Option " + (i + 1)}</div>
+            <div class="meta2">${p.stops} stop${p.stops === 1 ? "" : "s"}</div></div>
+          <div class="bar">${segs}</div>
+          <div class="delta"><span class="num">${i === 0 ? "—" : "+" + p.delta.toFixed(1) + "s"}</span><div class="meta2">${pits}</div></div></div>`;
+      }).join("");
+      const u = res.undercut;
+      const undercut = u
+        ? card("Undercut", `${signed(u.at_pit_lap, 2)}s`,
+            `Gained by stopping one lap before a rival at the planned stop (${COMPOUND_NAME[u.from]} → ${COMPOUND_NAME[u.to]}). Five laps earlier it is ${signed(u.five_laps_early, 2)}s.`)
+        : card("Undercut", "n/a", "Stop timing is set by the track drying, not by tyre wear.");
+      const drivers = team.drivers.map(d => `${esc(d.acronym)} P${d.grid}`).join(" · ");
+      return `<div class="chart-card">
+          <h3>${esc(team.team)} — ${esc(sc.label)}</h3>
+          <div class="cap">${esc(sc.note)} Starting ${drivers}.</div>
+          ${plans}
+          <div class="axis-laps"><span>Lap 1</span><span>Lap ${Math.round(St.race_laps / 2)}</span><span>Lap ${St.race_laps}</span></div>
+          <div class="legend">${["SOFT", "MEDIUM", "HARD", "INTERMEDIATE"].map(c =>
+            `<span><span class="sw c-${c}"></span>${c[0]} = ${COMPOUND_NAME[c]}</span>`).join("")}
+            <span>Number = laps in the stint</span></div>
+        </div>
+        <div class="callouts">
+          ${undercut}
+          ${card("Pit-stop cost", `${team.pit_loss.toFixed(1)}s`, "Estimated time lost per green-flag stop for this team.")}
+          ${card("Safety-car window", `Lap ${St.safety_car.hard_to_flag_from_lap}+`,
+            `A hard fitted from this lap should reach the flag; a medium from lap ${St.safety_car.medium_to_flag_from_lap}.`)}
+        </div>`;
+    }
+
+    function renderInsights(D) {
+      const S = D.sectors, sum = S.summary, St = D.strategy;
+      if (!ui.team) ui.team = (St.teams.find(t => t.drivers.some(d => d.grid === 1)) || St.teams[0]).team;
+      const err = sum.prediction_error;
+      const kings = sum.sector_kings ? SECTORS.map(k => `${k.toUpperCase()} ${esc(sum.sector_kings[k])}`).join(" · ") : "";
+      const cards = [
+        sum.field_ideal_lap ? card("Best possible lap", fmtLap(sum.field_ideal_lap), `Fastest sectors combined: ${kings}`) : "",
+        sum.pole && sum.field_ideal_lap ? card("Pole vs best possible", "+" + (sum.pole.lap - sum.field_ideal_lap).toFixed(3) + "s", `${esc(sum.pole.acronym)} ${fmtLap(sum.pole.lap)}`) : "",
+        sum.most_left ? card("Most time left on table", esc(sum.most_left.acronym), `${sum.most_left.left.toFixed(3)}s between best lap and own ideal lap`) : "",
+        err ? card("Sector model accuracy", `±${err.sector_mae.toFixed(3)}s`, `Average miss per sector, practice-only prediction vs qualifying (${err.drivers} drivers). ±${err.lap_mae.toFixed(3)}s per lap.`) : "",
+      ].join("");
+
+      document.getElementById("insights-root").innerHTML = `
+        <div class="summary">${cards}</div>
+
+        <div class="section"><h2>Qualifying sector times</h2>
+          <p class="lede">Each driver's fastest sector, and the lap they would have set by joining their three best sectors.
+            "Predicted" is what the model forecast from practice alone${S.has_qualifying ? "; \"Model error\" compares it with what happened" : ""}.</p>
+          <div class="controls"><div class="seg" id="sector-view">
+            ${S.has_qualifying ? `<button data-v="actual">Observed</button>` : ""}
+            <button data-v="predicted">Predicted from practice</button>
+            ${S.has_qualifying ? `<button data-v="error">Model error</button>` : ""}
+          </div></div>
+          <div id="sector-table"></div></div>
+
+        <div class="section"><h2>Tyre degradation</h2>
+          <p class="lede">How much lap time each compound loses per lap of age. Monaco practice gives too few clean long runs,
+            so rates lean on this season's race stints scaled down for Monaco. Treat them as low confidence.</p>
+          ${tyreSection(D.tyres)}</div>
+
+        <div class="section"><h2>Weather so far</h2>
+          <p class="lede">Conditions measured in each Monaco session. Qualifying runs at race time of day, so it sets the expected track temperature.</p>
+          ${weatherSection(D.weather)}</div>
+
+        <div class="section"><h2>Race strategy by conditions</h2>
+          <p class="lede">Fastest stint plans over ${St.race_laps} laps on total race time. Track position and traffic are not simulated,
+            so at Monaco prefer the plan with fewer stops when the gap is small.</p>
+          <div class="controls">
+            <div class="seg" id="scenario-pick">${St.scenarios.map(s => `<button data-v="${s.id}">${esc(s.label)}</button>`).join("")}</div>
+            <label for="team-pick">Team</label>
+            <select class="pick" id="team-pick">${St.teams.map(t => `<option${t.team === ui.team ? " selected" : ""}>${esc(t.team)}</option>`).join("")}</select>
+          </div>
+          <div id="strategy-body"></div></div>
+
+        <details class="assume"><summary>Model assumptions</summary><ul>${D.assumptions.map(a => `<li>${esc(a)}</li>`).join("")}</ul></details>`;
+
+      if (!S.has_qualifying) ui.sectorView = "predicted";
+      const drawSectors = () => {
+        document.getElementById("sector-table").innerHTML = sectorTable(S);
+        document.querySelectorAll("#sector-view button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === ui.sectorView));
+      };
+      const drawStrategy = () => {
+        document.getElementById("strategy-body").innerHTML = strategyBody(St);
+        document.querySelectorAll("#scenario-pick button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === ui.scenario));
+      };
+      document.getElementById("sector-view").addEventListener("click", e => {
+        if (e.target.dataset.v) { ui.sectorView = e.target.dataset.v; drawSectors(); }
+      });
+      document.getElementById("scenario-pick").addEventListener("click", e => {
+        if (e.target.dataset.v) { ui.scenario = e.target.dataset.v; drawStrategy(); }
+      });
+      document.getElementById("team-pick").addEventListener("change", e => { ui.team = e.target.value; drawStrategy(); });
+      drawSectors();
+      drawStrategy();
+      wireDegChart(D.tyres);
+    }
+
+    // ---------- tooltips ----------
+    const tip = document.getElementById("tip");
+    function placeTip(x, y) {
+      tip.style.display = "block";
+      const r = tip.getBoundingClientRect();
+      tip.style.left = Math.min(x + 14, window.innerWidth - r.width - 8) + "px";
+      tip.style.top = Math.min(y + 14, window.innerHeight - r.height - 8) + "px";
+    }
+    document.addEventListener("mousemove", e => {
+      const el = e.target.closest && e.target.closest("[data-tip]");
+      if (el) { tip.textContent = el.dataset.tip; placeTip(e.clientX, e.clientY); }
+      else if (!e.target.closest || !e.target.closest("#deg-hit")) tip.style.display = "none";
+    });
+
+    function wireDegChart(T) {
+      const svg = document.getElementById("deg-chart"), hit = document.getElementById("deg-hit"), cross = document.getElementById("deg-cross");
+      if (!svg) return;
+      const x0 = +hit.getAttribute("x"), w = +hit.getAttribute("width"), maxAge = 70;
+      hit.addEventListener("mousemove", e => {
+        const box = svg.getBoundingClientRect(), vx = (e.clientX - box.left) * (svg.viewBox.baseVal.width / box.width);
+        const age = Math.max(0, Math.min(maxAge, Math.round((vx - x0) / w * maxAge)));
+        const cx = x0 + age / maxAge * w;
+        cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.setAttribute("visibility", "visible");
+        tip.textContent = `Tyre age ${age} laps\n` + ["SOFT", "MEDIUM", "HARD"].map(c => {
+          const p = T.compounds[c], over = age - p.life_laps;
+          const v = p.pace_offset + p.deg_per_lap * age + (over > 0 ? 0.02 * over * over : 0);
+          return `${COMPOUND_NAME[c]} +${v.toFixed(2)}s${over > 0 ? " (past life)" : ""}`;
+        }).join("\n");
+        placeTip(e.clientX, e.clientY);
+      });
+      hit.addEventListener("mouseleave", () => { cross.setAttribute("visibility", "hidden"); tip.style.display = "none"; });
+    }
   </script>
 </body>
 </html>
