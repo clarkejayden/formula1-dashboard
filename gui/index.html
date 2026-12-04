@@ -596,6 +596,7 @@
         if (token !== viewToken) return;
         if (detail.session_key) selectedSession = detail.session_key;
         renderDetail(detail);
+        if (entry?.has_insights) (window.requestIdleCallback || setTimeout)(() => fetchInsights(round));
       } finally {
         clearTimeout(timer);
       }
@@ -627,7 +628,7 @@
       const main = document.getElementById("main-content");
       main.innerHTML = `
         <h2 style="margin-bottom:0.25rem">${esc(entry.name)}<span class="badge-forecast">PRE-RACE MODEL</span></h2>
-        <p style="color:var(--muted);font-size:0.82rem;margin-bottom:1rem">Qualifying sectors, tyre degradation and race strategy, built from practice and qualifying</p>
+        <p style="color:var(--muted);font-size:0.82rem;margin-bottom:1rem">Qualifying sectors, tyre degradation and race strategy as they stood before the race</p>
         ${sessionTabsHtml("insights", entry.available_sessions || [], round)}
         <div id="insights-root"><div class="loading">Loading strategy and sector data…</div></div>`;
       try {
@@ -714,8 +715,8 @@
     }
 
     function prefetchInsights() {
-      const first = dashboard?.calendar?.find(c => c.has_insights);
-      if (first) fetchInsights(first.round);
+      const entry = calendarEntry(selectedRound);
+      if (entry?.has_insights) fetchInsights(entry.round);
     }
 
     // First paint: the server inlines the calendar and the default round, so no request is needed.
@@ -739,7 +740,7 @@
     const SECTORS = ["s1", "s2", "s3"];
     const COMPOUND_NAME = { SOFT: "Soft", MEDIUM: "Medium", HARD: "Hard", INTERMEDIATE: "Intermediate" };
     const COMPOUND_VAR = { SOFT: "--c-soft", MEDIUM: "--c-medium", HARD: "--c-hard", INTERMEDIATE: "--c-inter" };
-    const ui = { sectorView: "actual", scenario: "expected", team: null };
+    const ui = { sectorView: "actual", scenario: "expected", team: null, maxAge: 70 };
 
     function esc(v) {
       return String(v ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -786,7 +787,7 @@
           <th class="r">S1 error</th><th class="r">S2 error</th><th class="r">S3 error</th>
           <th class="r">Predicted lap</th><th class="r">Actual lap</th><th class="r">Lap error</th></tr></thead>
           <tbody>${body}</tbody></table></div>
-          <div class="legend"><span><span class="sw" style="background:var(--div-pos)"></span>Driver beat the practice-based prediction</span>
+          <div class="legend"><span><span class="sw" style="background:var(--div-pos)"></span>Driver beat the pre-qualifying prediction</span>
           <span><span class="sw" style="background:var(--div-mid)"></span>On prediction</span>
           <span><span class="sw" style="background:var(--div-neg)"></span>Driver was slower than predicted</span></div>`;
       }
@@ -826,7 +827,7 @@
 
     function degChart(T) {
       const W = 520, H = 250, m = { l: 40, r: 64, t: 10, b: 34 };
-      const maxAge = 70, comps = ["SOFT", "MEDIUM", "HARD"];
+      const maxAge = ui.maxAge, comps = ["SOFT", "MEDIUM", "HARD"];
       const loss = (c, age) => {
         const p = T.compounds[c], over = age - p.life_laps;
         return p.pace_offset + p.deg_per_lap * age + (over > 0 ? 0.02 * over * over : 0);
@@ -885,32 +886,34 @@
             <div style="position:absolute;top:0;bottom:0;${style}"></div></div></td>
           <td class="r num">${signed(d * 100, 0)}%</td></tr>`;
       }).join("");
-      const runs = T.monaco_long_runs.length
-        ? T.monaco_long_runs.map(r => `<tr><td>${esc(r.driver)}</td><td>${COMPOUND_NAME[r.compound]}</td><td>${r.session}</td>
+      const runs = T.long_runs.length
+        ? T.long_runs.map(r => `<tr><td>${esc(r.driver)}</td><td>${COMPOUND_NAME[r.compound]}</td><td>${r.session}</td>
             <td class="r num">${r.laps}</td><td class="r num">${signed(r.deg_per_lap)}</td></tr>`).join("")
         : `<tr><td colspan="5">No steady long runs found.</td></tr>`;
       return `<div class="two-col">
         <div class="chart-card"><h3>Lap-time loss as the tyre ages</h3>
-          <div class="cap">Seconds slower than a new soft, race trim. The dot marks the estimated end of useful life.</div>
+          <div class="cap">Seconds slower than a new soft, race trim. The dot marks the estimated end of useful life. Hover the confidence badge for sources.</div>
           ${degChart(T)}
           <table style="margin-top:.8rem"><thead><tr><th>Compound</th><th class="r">Deg s/lap</th><th class="r">Life (laps)</th>
             <th class="r">Pace gap</th><th>Confidence</th></tr></thead><tbody>${rows}</tbody></table></div>
         <div>
           <div class="chart-card"><h3>Team tyre wear vs the field</h3>
-            <div class="cap">From race stints at the five earlier 2026 rounds. Left of centre is kinder on tyres.</div>
-            <table><tbody>${teams}</tbody></table></div>
-          <div class="chart-card" style="margin-top:1rem"><h3>Clean Monaco long runs</h3>
-            <div class="cap">Fuel-corrected. Few runs qualify because practice traffic breaks up most stints.</div>
+            <div class="cap">From race stints at ${T.prior_races.length ? esc(T.prior_races.join(", ")) : "earlier rounds"}. Left of centre is kinder on tyres.</div>
+            ${T.teams.length ? `<table><tbody>${teams}</tbody></table>` : `<div class="cap">No earlier race this season to compare teams on.</div>`}</div>
+          <div class="chart-card" style="margin-top:1rem"><h3>Cleanest long runs this weekend</h3>
+            <div class="cap">Fuel-corrected, from practice and any sprint. Single runs are noisy; the rates above use the median.</div>
             <table><thead><tr><th>Driver</th><th>Tyre</th><th>Session</th><th class="r">Laps</th><th class="r">Deg s/lap</th></tr></thead>
             <tbody>${runs}</tbody></table></div>
         </div></div>`;
     }
 
     function weatherSection(Wx) {
+      if (!Wx.sessions.length) return `<div class="notice">No weather readings for this weekend yet.</div>`;
       const cards = Wx.sessions.map(s => card(
         s.session,
         `${s.track_temp.mean.toFixed(0)}°C <span style="font-size:.8rem;color:var(--muted);font-weight:400">track</span>`,
-        `Air ${s.air_temp.mean.toFixed(0)}°C · humidity ${Math.round(s.humidity)}% · ${s.rain_share > 0 ? `rain in ${Math.round(s.rain_share * 100)}% of readings` : "dry"}`
+        [s.air_temp ? `Air ${s.air_temp.mean.toFixed(0)}°C` : "", s.humidity != null ? `humidity ${Math.round(s.humidity)}%` : "",
+         s.rain_share > 0 ? `rain in ${Math.max(1, Math.round(s.rain_share * 100))}% of readings` : "dry"].filter(Boolean).join(" · ")
       )).join("");
       const notice = Wx.rain_risk_notice
         ? card("FIA race-day notice", `<span style="font-size:1rem">${esc(Wx.rain_risk_notice)}</span>`, "Issued before the start")
@@ -936,10 +939,11 @@
         ? card("Undercut", `${signed(u.at_pit_lap, 2)}s`,
             `Gained by stopping one lap before a rival at the planned stop (${COMPOUND_NAME[u.from]} → ${COMPOUND_NAME[u.to]}). Five laps earlier it is ${signed(u.five_laps_early, 2)}s.`)
         : card("Undercut", "n/a", "Stop timing is set by the track drying, not by tyre wear.");
-      const drivers = team.drivers.map(d => `${esc(d.acronym)} P${d.grid}`).join(" · ");
+      const drivers = team.drivers.map(d => esc(d.acronym) + (d.grid ? ` P${d.grid}` : "")).join(" · ");
+      const lineup = team.drivers.some(d => d.grid) ? `Starting ${drivers}.` : `Drivers ${drivers}.`;
       return `<div class="chart-card">
           <h3>${esc(team.team)} — ${esc(sc.label)}</h3>
-          <div class="cap">${esc(sc.note)} Starting ${drivers}.</div>
+          <div class="cap">${esc(sc.note)} ${lineup}</div>
           ${plans}
           <div class="axis-laps"><span>Lap 1</span><span>Lap ${Math.round(St.race_laps / 2)}</span><span>Lap ${St.race_laps}</span></div>
           <div class="legend">${["SOFT", "MEDIUM", "HARD", "INTERMEDIATE"].map(c =>
@@ -956,14 +960,24 @@
 
     function renderInsights(D) {
       const S = D.sectors, sum = S.summary, St = D.strategy;
-      if (!ui.team) ui.team = (St.teams.find(t => t.drivers.some(d => d.grid === 1)) || St.teams[0]).team;
+      ui.maxAge = Math.max(40, Math.ceil(St.race_laps * 0.9 / 10) * 10);
+      ui.sectorView = S.has_qualifying ? "actual" : "predicted";
+      if (!St.scenarios.some(s => s.id === ui.scenario)) ui.scenario = "expected";
+      if (!St.teams.some(t => t.team === ui.team)) {
+        ui.team = (St.teams.find(t => t.drivers.some(d => d.grid === 1)) || St.teams[0]).team;
+      }
+      const lead = S.leadup_sessions.join(", ") || "practice";
+      const comps = Object.values(D.tyres.compounds);
+      const lowConf = comps.every(c => c.confidence === "LOW");
       const err = sum.prediction_error;
+      const hasErr = S.has_qualifying && !!err;
       const kings = sum.sector_kings ? SECTORS.map(k => `${k.toUpperCase()} ${esc(sum.sector_kings[k])}`).join(" · ") : "";
       const cards = [
         sum.field_ideal_lap ? card("Best possible lap", fmtLap(sum.field_ideal_lap), `Fastest sectors combined: ${kings}`) : "",
         sum.pole && sum.field_ideal_lap ? card("Pole vs best possible", "+" + (sum.pole.lap - sum.field_ideal_lap).toFixed(3) + "s", `${esc(sum.pole.acronym)} ${fmtLap(sum.pole.lap)}`) : "",
         sum.most_left ? card("Most time left on table", esc(sum.most_left.acronym), `${sum.most_left.left.toFixed(3)}s between best lap and own ideal lap`) : "",
-        err ? card("Sector model accuracy", `±${err.sector_mae.toFixed(3)}s`, `Average miss per sector, practice-only prediction vs qualifying (${err.drivers} drivers). ±${err.lap_mae.toFixed(3)}s per lap.`) : "",
+        sum.predicted_pole ? card("Predicted pole", esc(sum.predicted_pole.acronym), `${fmtLap(sum.predicted_pole.lap)} forecast from ${esc(lead)}`) : "",
+        err ? card("Sector model accuracy", `±${err.sector_mae.toFixed(3)}s`, `Average miss per sector, pre-qualifying prediction vs qualifying (${err.drivers} drivers). ±${err.lap_mae.toFixed(3)}s per lap.`) : "",
       ].join("");
 
       document.getElementById("insights-root").innerHTML = `
@@ -971,26 +985,27 @@
 
         <div class="section"><h2>Qualifying sector times</h2>
           <p class="lede">Each driver's fastest sector, and the lap they would have set by joining their three best sectors.
-            "Predicted" is what the model forecast from practice alone${S.has_qualifying ? "; \"Model error\" compares it with what happened" : ""}.</p>
+            "Predicted" is what the model forecast from ${esc(lead)} alone${hasErr ? "; \"Model error\" compares it with what happened" : ""}.${S.wet_qualifying ? " Qualifying was wet, so the dry-track forecast is shown for reference only and is not scored against it." : ""}</p>
           <div class="controls"><div class="seg" id="sector-view">
             ${S.has_qualifying ? `<button data-v="actual">Observed</button>` : ""}
-            <button data-v="predicted">Predicted from practice</button>
-            ${S.has_qualifying ? `<button data-v="error">Model error</button>` : ""}
+            <button data-v="predicted">Predicted before qualifying</button>
+            ${hasErr ? `<button data-v="error">Model error</button>` : ""}
           </div></div>
           <div id="sector-table"></div></div>
 
         <div class="section"><h2>Tyre degradation</h2>
-          <p class="lede">How much lap time each compound loses per lap of age. Monaco practice gives too few clean long runs,
-            so rates lean on this season's race stints scaled down for Monaco. Treat them as low confidence.</p>
+          <p class="lede">How much lap time each compound loses per lap of age. ${lowConf
+            ? "This weekend gave too few clean long runs, so the rates lean on race stints from earlier rounds. Treat them as low confidence."
+            : "Rates blend this weekend's long runs with race stints from earlier rounds; the badge shows how much weekend data backs each compound."}</p>
           ${tyreSection(D.tyres)}</div>
 
         <div class="section"><h2>Weather so far</h2>
-          <p class="lede">Conditions measured in each Monaco session. Qualifying runs at race time of day, so it sets the expected track temperature.</p>
+          <p class="lede">Conditions measured in each session this weekend.${D.weather.expected_from ? ` The expected race track temperature is taken from ${esc(D.weather.expected_from)}.` : ""}</p>
           ${weatherSection(D.weather)}</div>
 
         <div class="section"><h2>Race strategy by conditions</h2>
-          <p class="lede">Fastest stint plans over ${St.race_laps} laps on total race time. Track position and traffic are not simulated,
-            so at Monaco prefer the plan with fewer stops when the gap is small.</p>
+          <p class="lede">Fastest stint plans over ${St.race_laps} laps on total race time. Track position and traffic are not simulated${St.track_position
+            ? ", and overtaking is hard here, so prefer the plan with fewer stops when the gap is small" : ""}.</p>
           <div class="controls">
             <div class="seg" id="scenario-pick">${St.scenarios.map(s => `<button data-v="${s.id}">${esc(s.label)}</button>`).join("")}</div>
             <label for="team-pick">Team</label>
@@ -1000,7 +1015,6 @@
 
         <details class="assume"><summary>Model assumptions</summary><ul>${D.assumptions.map(a => `<li>${esc(a)}</li>`).join("")}</ul></details>`;
 
-      if (!S.has_qualifying) ui.sectorView = "predicted";
       const drawSectors = () => {
         document.getElementById("sector-table").innerHTML = sectorTable(S);
         document.querySelectorAll("#sector-view button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === ui.sectorView));
@@ -1038,7 +1052,7 @@
     function wireDegChart(T) {
       const svg = document.getElementById("deg-chart"), hit = document.getElementById("deg-hit"), cross = document.getElementById("deg-cross");
       if (!svg) return;
-      const x0 = +hit.getAttribute("x"), w = +hit.getAttribute("width"), maxAge = 70;
+      const x0 = +hit.getAttribute("x"), w = +hit.getAttribute("width"), maxAge = ui.maxAge;
       hit.addEventListener("mousemove", e => {
         const box = svg.getBoundingClientRect(), vx = (e.clientX - box.left) * (svg.viewBox.baseVal.width / box.width);
         const age = Math.max(0, Math.min(maxAge, Math.round((vx - x0) / w * maxAge)));

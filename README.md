@@ -1,7 +1,7 @@
 # Formula 1 dashboard — 2026 season
 
 Race predictions and win probabilities for every round of the 2026 calendar, plus a
-Strategy & Sectors view for the Monaco Grand Prix.
+Strategy & Sectors view for every round that has been run.
 
 ## Run the dashboard
 
@@ -14,35 +14,39 @@ Opens http://127.0.0.1:8765. Options: `--port 9000`, `--no-browser`.
 Viewing the cached season needs only the Python 3 standard library. The "Update from FastF1"
 and "Sync all sessions" buttons download new sessions and need the `fastf1` package.
 
-## Strategy & Sectors (Monaco)
+## Strategy & Sectors
 
-Select the Monaco round, then the **Strategy & Sectors** tab. It shows:
+Select any round that has started, then the **Strategy & Sectors** tab. It shows:
 
-- qualifying sector times: observed, predicted from practice alone, and the model's error;
+- qualifying sector times: observed, predicted from the sessions before qualifying, and the
+  model's error (a wet qualifying is shown but not scored against the dry-track forecast);
 - tyre degradation per compound and a team tyre-wear ranking;
 - weather measured in each session;
 - the fastest stint plans per team under five weather scenarios.
 
-The data comes from [OpenF1](https://openf1.org). To refresh it, run in this order:
+Each round is modelled only from what was known before its race: that weekend's practice and
+qualifying, plus the races of the six rounds before it.
 
-| Step | Command | Writes |
-|---|---|---|
-| 1 | `python3 scripts/fetch_and_analyze.py` | `data/analysis_raw.json` (last five GPs) |
-| 2 | `python3 scripts/fetch_monaco_fp.py` | adds Monaco FP1–FP3 and qualifying to the same file |
-| 3 | `python3 scripts/fetch_monaco_history.py` | `data/monaco_history.json` (2023–2025) |
-| 4 | `python3 scripts/fetch_monaco_strategy.py` | `data/monaco_strategy_raw.json` (laps with tyres, weather) |
-| 5 | `python3 scripts/predict_monaco.py` | `data/monaco_predictions.json` |
-| 6 | `python3 scripts/build_insights.py` | `data/monaco_insights.json` |
+The data comes from [OpenF1](https://openf1.org):
 
-The dashboard reruns step 6 by itself whenever its inputs are newer than its output.
+| Command | What it does |
+|---|---|
+| `python3 scripts/fetch_strategy.py` | downloads rounds that are new or were incomplete, then rebuilds their insights |
+| `python3 scripts/fetch_strategy.py --round 6 7` | re-downloads specific rounds |
+| `python3 scripts/fetch_strategy.py --all` | re-downloads the whole season |
+| `python3 scripts/build_insights.py` | rebuilds every round's insights from the downloaded data (no network) |
+| `python3 scripts/build_insights.py --round 6` | rebuilds one round |
+
+Downloads go to `data/strategy/raw/round_NN.json` and the tab reads
+`data/strategy/insights/round_NN.json`. Run `fetch_strategy.py` after each session of a race
+weekend to bring the current round up to date; restart the dashboard (or press "Refresh
+predictions") for a newly added round to get its tab.
 
 Every assumed number in the strategy model is a named constant at the top of
-`scripts/build_insights.py` and is listed under "Model assumptions" at the bottom of the tab.
-Tyre degradation is low confidence: Monaco practice yields very few clean long runs, so the
-rates lean on race stints from earlier 2026 rounds.
-
-To add the tab for another event, add an entry to `INSIGHTS` in `gui/app.py` pointing at that
-event's insights file.
+`scripts/build_insights.py` (including the per-circuit lap counts and pit-lane losses in
+`CIRCUITS`) and is listed under "Model assumptions" at the bottom of the tab. Tyre
+degradation is the least certain part: practice long runs are few and noisy, so the rates
+are blended with race stints from earlier rounds and each compound carries a confidence badge.
 
 ## How it stays fast
 

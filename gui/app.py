@@ -32,20 +32,10 @@ SEASON_PATH = DATA_DIR / "season_2026.json"
 PORT = 8765
 BOOT_MARKER = "<!--BOOT_DATA-->"
 
-# Strategy & Sectors insights exist per event. Each entry: the event name as it
-# appears on the calendar, the insights file, and the inputs it is built from.
-INSIGHTS = {
-    "Monaco Grand Prix": {
-        "path": DATA_DIR / "monaco_insights.json",
-        "inputs": [
-            DATA_DIR / "monaco_strategy_raw.json",
-            DATA_DIR / "analysis_raw.json",
-            DATA_DIR / "monaco_predictions.json",
-        ],
-        "builder": "build_insights",
-        "hint": "python3 scripts/fetch_monaco_strategy.py",
-    },
-}
+# Strategy & Sectors insights: one file per round, built by scripts/build_insights.py
+# from the raw laps/weather that scripts/fetch_strategy.py downloads.
+STRATEGY_RAW_DIR = DATA_DIR / "strategy" / "raw"
+STRATEGY_INSIGHTS_DIR = DATA_DIR / "strategy" / "insights"
 
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -112,7 +102,7 @@ def _compute_dashboard():
     season = ensure_schedule(season)
     dash = build_dashboard(season)
     for entry in dash.get("calendar", []):
-        entry["has_insights"] = insights_available(entry.get("name"))
+        entry["has_insights"] = insights_available(entry.get("round"))
     return dash
 
 
@@ -174,26 +164,33 @@ def _memo(name, build):
 # Strategy & Sectors insights
 # ---------------------------------------------------------------------------
 
-def insights_available(event_name):
-    cfg = INSIGHTS.get(event_name)
-    return bool(cfg) and (cfg["path"].exists() or all(p.exists() for p in cfg["inputs"]))
+def _round_file(folder, round_num):
+    return folder / f"round_{int(round_num):02d}.json"
 
 
-def insights_entry(event_name):
-    """(entry, None) with the insights JSON, or (None, error message)."""
-    cfg = INSIGHTS.get(event_name)
-    if not cfg:
-        return None, "Strategy & Sectors data is not available for this event."
+def insights_available(round_num):
+    if round_num is None:
+        return False
+    return (_round_file(STRATEGY_INSIGHTS_DIR, round_num).exists()
+            or _round_file(STRATEGY_RAW_DIR, round_num).exists())
+
+
+def insights_entry(round_num):
+    """(entry, None) with the round's insights JSON, or (None, error message)."""
+    path = _round_file(STRATEGY_INSIGHTS_DIR, round_num)
     with _build_lock:
-        have_inputs = all(p.exists() for p in cfg["inputs"])
-        if not have_inputs and not cfg["path"].exists():
-            return None, f"Tyre and weather data not fetched yet. Run: {cfg['hint']}"
-        if have_inputs and _mtime(cfg["path"]) < max(_mtime(p) for p in cfg["inputs"]):
-            __import__(cfg["builder"]).main()
-        key = ("insights", event_name, _mtime(cfg["path"]))
+        if not path.exists():
+            if not _round_file(STRATEGY_RAW_DIR, round_num).exists():
+                return None, ("No strategy data for this round yet. "
+                              f"Run: python3 scripts/fetch_strategy.py --round {round_num}")
+            from build_insights import build_rounds
+            build_rounds(rounds=[round_num], quiet=True)
+            if not path.exists():
+                return None, "This round has no practice or qualifying running to model yet."
+        key = ("insights", round_num, _mtime(path))
         hit = _state["memo"].get(key)
         if hit is None:
-            hit = _state["memo"][key] = _entry(_dumps(json.loads(cfg["path"].read_text())))
+            hit = _state["memo"][key] = _entry(_dumps(json.loads(path.read_text())))
         return hit, None
 
 
@@ -308,11 +305,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 round_num = int(qs.get("round", ["0"])[0])
             except ValueError:
                 return self._json({"error": "Invalid round"}, 400)
-            cal = get_dashboard().get("calendar", [])
-            event = next((c for c in cal if c["round"] == round_num), None)
-            if not event:
-                return self._json({"error": "Round not found"}, 404)
-            entry, error = insights_entry(event["name"])
+            entry, error = insights_entry(round_num)
             if error:
                 return self._json({"error": error}, 404)
             return self._send(entry)
@@ -335,11 +328,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
 def warm_cache():
     """Build the dashboard and the page before the first request arrives."""
-    dash = get_dashboard()
+    get_dashboard()
     page_entry()
-    for c in dash.get("calendar", []):
-        if c.get("has_insights"):
-            insights_entry(c["name"])
 
 
 def main():
