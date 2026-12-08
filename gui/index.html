@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Monaco GP 2026 — Predictions</title>
+  <title>F1 2026 — Calendar Predictions</title>
   <style>
     :root {
       --bg: #0f0f13;
@@ -17,98 +17,174 @@
       --silver: #c0c0c0;
       --bronze: #cd7f32;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
-
     header {
       background: linear-gradient(135deg, #1a0000 0%, var(--bg) 60%);
       border-bottom: 2px solid var(--accent);
-      padding: 1.5rem 2rem;
+      padding: 1rem 1.5rem;
+      flex-shrink: 0;
     }
-
-    header h1 {
-      font-size: 1.6rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-    }
-
-    header p {
-      color: var(--muted);
-      font-size: 0.85rem;
-      margin-top: 0.35rem;
-    }
-
-    .meta {
+    header h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: 0.04em; }
+    header p { color: var(--muted); font-size: 0.82rem; margin-top: 0.25rem; }
+    .header-row {
       display: flex;
-      gap: 1.5rem;
-      margin-top: 0.75rem;
+      align-items: center;
+      gap: 1rem;
       flex-wrap: wrap;
+      margin-top: 0.75rem;
     }
-
+    .meta { display: flex; gap: 0.5rem; flex-wrap: wrap; flex: 1; }
     .meta span {
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       color: var(--muted);
       background: var(--surface);
-      padding: 0.25rem 0.6rem;
+      padding: 0.2rem 0.5rem;
       border-radius: 4px;
       border: 1px solid var(--border);
     }
-
-    main { padding: 1.5rem 2rem 3rem; max-width: 1100px; margin: 0 auto; }
-
-    .tabs {
-      display: flex;
-      gap: 0.5rem;
-      margin-bottom: 1.25rem;
+    .refresh-btn {
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      padding: 0.5rem 1.1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
     }
-
+    .refresh-btn:disabled { opacity: 0.55; cursor: wait; }
+    .refresh-btn.secondary {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .layout {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+    .sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+      overflow-y: auto;
+      max-height: calc(100vh - 120px);
+    }
+    .sidebar h2 {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 1rem 1rem 0.5rem;
+    }
+    .cal-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      border-left: 3px solid transparent;
+      color: var(--text);
+      padding: 0.65rem 1rem;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+    }
+    .cal-item:hover { background: rgba(255,255,255,0.04); }
+    .cal-item.active {
+      background: rgba(225, 6, 0, 0.12);
+      border-left-color: var(--accent);
+    }
+    .cal-item .round { font-size: 0.68rem; color: var(--muted); }
+    .cal-item .title { font-size: 0.88rem; font-weight: 600; margin-top: 0.1rem; }
+    .cal-item .tags { display: flex; gap: 0.35rem; margin-top: 0.35rem; flex-wrap: wrap; }
+    .tag {
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.1rem 0.35rem;
+      border-radius: 3px;
+    }
+    .tag-sprint { background: #2a1a4a; color: #c4b5fd; }
+    .tag-done { background: #1a3d2a; color: #4ade80; }
+    .tag-live { background: #3d2a1a; color: #fb923c; }
+    .tag-forecast { background: #1a2a4a; color: #93c5fd; }
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.25rem 1.5rem 2rem;
+      max-height: calc(100vh - 120px);
+    }
+    .session-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
     .tab {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 0.6rem 1.4rem;
+      padding: 0.5rem 1.1rem;
       border-radius: 6px;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       font-weight: 600;
-      transition: all 0.15s;
     }
-
-    .tab:hover { color: var(--text); border-color: var(--accent); }
-    .tab.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .panel { display: none; }
-    .panel.active { display: block; }
-
+    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .tab:disabled { opacity: 0.35; cursor: not-allowed; }
     .summary {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 1rem;
-      margin-bottom: 1.5rem;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
     }
-
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 1rem 1.2rem;
+      padding: 0.85rem 1rem;
     }
-
-    .card .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-    .card .value { font-size: 1.5rem; font-weight: 700; margin-top: 0.25rem; }
-    .card .sub { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
-
+    .card .label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .card .value { font-size: 1.35rem; font-weight: 700; margin-top: 0.2rem; }
+    .card .sub { font-size: 0.75rem; color: var(--muted); margin-top: 0.15rem; }
+    .prob-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .prob-section h3 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.85rem;
+    }
+    .prob-row {
+      display: grid;
+      grid-template-columns: 3rem 1fr 3.5rem;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 0.45rem;
+    }
+    .prob-bar-wrap {
+      background: var(--surface2);
+      border-radius: 4px;
+      height: 20px;
+      overflow: hidden;
+    }
+    .prob-bar { height: 100%; border-radius: 4px; min-width: 2px; }
+    .prob-pct {
+      font-family: "SF Mono", monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-align: right;
+    }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -117,322 +193,880 @@
       overflow: hidden;
       border: 1px solid var(--border);
     }
-
     thead { background: var(--surface2); }
-
     th {
       text-align: left;
-      padding: 0.75rem 1rem;
-      font-size: 0.72rem;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.68rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--muted);
-      font-weight: 600;
     }
-
     td {
-      padding: 0.7rem 1rem;
+      padding: 0.6rem 0.85rem;
       border-top: 1px solid var(--border);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
-
     tr:hover td { background: rgba(255,255,255,0.03); }
-
-    .pos {
-      font-weight: 800;
-      width: 2.5rem;
-      text-align: center;
-    }
-
+    .pos { font-weight: 800; text-align: center; width: 2.5rem; }
     .pos-1 { color: var(--gold); }
     .pos-2 { color: var(--silver); }
     .pos-3 { color: var(--bronze); }
-
-    .driver-cell { display: flex; align-items: center; gap: 0.6rem; }
-
-    .team-bar {
-      width: 4px;
-      height: 28px;
-      border-radius: 2px;
-      flex-shrink: 0;
-    }
-
-    .acronym { font-weight: 700; font-size: 1rem; }
-    .fullname { font-size: 0.75rem; color: var(--muted); }
-
-    .lap-time {
-      font-family: "SF Mono", "Fira Code", monospace;
-      font-weight: 600;
-      font-size: 0.95rem;
-    }
-
-    .gap { color: var(--muted); font-family: monospace; font-size: 0.85rem; }
-
-    .badge {
-      font-size: 0.68rem;
+    .driver-cell { display: flex; align-items: center; gap: 0.5rem; }
+    .team-bar { width: 4px; height: 26px; border-radius: 2px; }
+    .acronym { font-weight: 700; }
+    .fullname { font-size: 0.72rem; color: var(--muted); }
+    .lap-time { font-family: "SF Mono", monospace; font-weight: 600; }
+    .gap { color: var(--muted); font-family: monospace; font-size: 0.82rem; }
+    .badge-forecast {
+      display: inline-block;
+      font-size: 0.65rem;
       font-weight: 700;
-      padding: 0.15rem 0.45rem;
+      background: #1a2a4a;
+      color: #93c5fd;
+      padding: 0.15rem 0.4rem;
       border-radius: 3px;
-      text-transform: uppercase;
+      margin-left: 0.5rem;
     }
-
+    .badge-results {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      background: #1a3d2a;
+      color: #4ade80;
+      padding: 0.15rem 0.4rem;
+      border-radius: 3px;
+      margin-left: 0.5rem;
+    }
+    .empty, .loading {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+    }
+    .error-banner {
+      background: #3d1a1a;
+      border: 1px solid #7f1d1d;
+      color: #fca5a5;
+      padding: 0.65rem 1rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      font-size: 0.85rem;
+    }
+    .prob-inline { display: flex; align-items: center; gap: 0.4rem; min-width: 110px; }
+    .prob-inline .prob-bar-wrap { flex: 1; height: 7px; }
+    .badge { font-size: 0.68rem; font-weight: 700; padding: 0.15rem 0.45rem; border-radius: 3px; text-transform: uppercase; }
     .badge-HIGH { background: #1a3d2a; color: #4ade80; }
     .badge-MEDIUM { background: #3d3a1a; color: #facc15; }
     .badge-LOW { background: #3d1a1a; color: #f87171; }
+    .tag-soon { background: var(--surface2); color: var(--muted); }
 
-    .grid-delta {
-      font-size: 0.78rem;
-      color: var(--muted);
+    /* ---- Strategy & Sectors tab ---- */
+    .viz {
+      --seq-0: #20202b; --seq-1: #0e3d7e; --seq-2: #0f4a96; --seq-3: #1b64be; --seq-4: #257de0;
+      --div-neg: #b8393a; --div-pos: #1b64be; --div-mid: #383838;
+      --c-soft: #e24d8b; --c-medium: #d28e05; --c-hard: #338ced; --c-inter: #0aac23;
+      --ink-on-mark: #0f0f13;
     }
-
-    .grid-delta.up { color: #4ade80; }
-    .grid-delta.down { color: #f87171; }
-
-    .history-note {
-      font-size: 0.72rem;
-      color: var(--muted);
-      max-width: 180px;
+    .section { margin-top: 2rem; }
+    .section h2 { font-size: 1.05rem; font-weight: 700; letter-spacing: 0.02em; }
+    .section .lede { color: var(--muted); font-size: 0.82rem; margin: 0.3rem 0 0.9rem; max-width: 80ch; line-height: 1.45; }
+    .controls { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.9rem; }
+    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    .seg button {
+      background: var(--surface); color: var(--muted); border: 0; border-right: 1px solid var(--border);
+      padding: 0.4rem 0.85rem; font-size: 0.8rem; font-weight: 600; cursor: pointer;
     }
-
-    footer {
-      text-align: center;
-      padding: 1.5rem;
-      color: var(--muted);
-      font-size: 0.75rem;
-      border-top: 1px solid var(--border);
-      margin-top: 2rem;
+    .seg button:last-child { border-right: 0; }
+    .seg button:hover { color: var(--text); }
+    .seg button[aria-pressed="true"] { background: var(--surface2); color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+    select.pick {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 0.4rem 0.6rem; font-size: 0.82rem;
     }
-
-    .loading {
-      text-align: center;
-      padding: 4rem;
-      color: var(--muted);
+    .controls label { font-size: 0.75rem; color: var(--muted); }
+    .scroll-x { overflow-x: auto; }
+    .num { font-family: "SF Mono", "Fira Code", monospace; font-variant-numeric: tabular-nums; }
+    td.heat { text-align: right; white-space: nowrap; border-left: 2px solid var(--surface); }
+    td.heat .t { font-weight: 600; }
+    td.heat .g { display: block; font-size: 0.72rem; opacity: 0.8; }
+    td.heat.best .t::after { content: " ★"; }
+    td.r, th.r { text-align: right; }
+    .legend { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; font-size: 0.74rem; color: var(--muted); margin-top: 0.6rem; }
+    .legend .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 0.3rem; }
+    .ramp { display: inline-flex; vertical-align: -2px; margin: 0 0.35rem; }
+    .ramp i { width: 18px; height: 12px; display: block; }
+    .two-col { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem; align-items: start; }
+    @media (max-width: 1180px) { .two-col { grid-template-columns: minmax(0, 1fr); } }
+    .chart-card { overflow-x: auto; }
+    .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.2rem; }
+    .chart-card h3 { font-size: 0.85rem; font-weight: 600; }
+    .chart-card .cap { font-size: 0.74rem; color: var(--muted); margin: 0.2rem 0 0.6rem; }
+    svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+    svg.chart text { fill: var(--muted); font-size: 11px; font-family: inherit; }
+    svg.chart .lbl { fill: var(--text); font-weight: 600; }
+    .weather { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; }
+    .plan { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) 9rem; gap: 0.8rem; align-items: center; padding: 0.55rem 0; border-top: 1px solid var(--border); }
+    .plan:first-child { border-top: 0; }
+    .plan .code { font-weight: 700; }
+    .plan .meta2 { font-size: 0.74rem; color: var(--muted); }
+    .plan .delta { text-align: right; font-size: 0.85rem; }
+    .bar { display: flex; gap: 2px; height: 26px; }
+    .bar .stint {
+      border-radius: 4px; color: var(--ink-on-mark); font-size: 0.74rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; min-width: 0;
     }
-
-    .refresh-btn {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.45rem 1rem;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.82rem;
-      margin-left: auto;
+    .c-SOFT { background: var(--c-soft); }
+    .c-MEDIUM { background: var(--c-medium); }
+    .c-HARD { background: var(--c-hard); }
+    .c-INTERMEDIATE { background: repeating-linear-gradient(45deg, var(--c-inter) 0 6px, #078a1c 6px 12px); }
+    .axis-laps { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); margin: 0.3rem 9.8rem 0 6.3rem; }
+    .callouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .tip {
+      position: fixed; z-index: 10; pointer-events: none; background: #0b0b0f; color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px; padding: 0.45rem 0.6rem; font-size: 0.76rem;
+      line-height: 1.45; max-width: 260px; box-shadow: 0 4px 14px rgba(0,0,0,0.5); display: none; white-space: pre-line;
     }
-
-    .refresh-btn:hover { border-color: var(--accent); }
-
-    .tabs-row { display: flex; align-items: center; }
+    details.assume { margin-top: 2rem; color: var(--muted); font-size: 0.8rem; }
+    details.assume summary { cursor: pointer; color: var(--text); font-weight: 600; }
+    details.assume li { margin: 0.4rem 0 0 1.1rem; line-height: 1.45; }
+    .notice { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1.2rem; color: var(--muted); }
+    .notice code { color: var(--text); }
+    @media (max-width: 760px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; max-height: 190px; border-right: 0; border-bottom: 1px solid var(--border); }
+      .content { max-height: none; padding: 1rem; }
+      .session-tabs, .seg { flex-wrap: wrap; }
+      .content > table { display: block; overflow-x: auto; }
+      .plan { grid-template-columns: 1fr; gap: 0.3rem; }
+      .plan .delta { text-align: left; }
+      .axis-laps { margin: 0.3rem 0 0; }
+    }
   </style>
 </head>
 <body>
   <header>
-    <h1>MONACO GRAND PRIX 2026 — PREDICTIONS</h1>
-    <p>Pre-race intelligence model · Qualifying &amp; Race forecast</p>
-    <div class="meta" id="meta"></div>
+    <h1>F1 2026 CALENDAR</h1>
+    <p>Predictions &amp; win probabilities · cached data or live FastF1 update</p>
+    <div class="header-row">
+      <div class="meta" id="meta"></div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+        <button class="refresh-btn secondary" id="recompute-btn" type="button" onclick="recomputePredictions()">Refresh predictions</button>
+        <button class="refresh-btn" id="fetch-btn" type="button" onclick="updateFromFastF1(false)">Update from FastF1</button>
+        <button class="refresh-btn secondary" id="fetch-full-btn" type="button" onclick="updateFromFastF1(true)" title="Re-download all sessions for every round in cache">Sync all sessions</button>
+      </div>
+    </div>
   </header>
 
-  <main>
-    <div class="tabs-row">
-      <div class="tabs">
-        <button class="tab active" data-panel="qualifying">Qualifying</button>
-        <button class="tab" data-panel="race">Main Race</button>
-      </div>
-      <button class="refresh-btn" onclick="loadData()">Refresh</button>
-    </div>
+  <div class="layout">
+    <aside class="sidebar">
+      <h2>2026 Season</h2>
+      <div id="calendar-list"></div>
+    </aside>
+    <main class="content viz" id="main-content">
+      <div class="loading">Loading calendar…</div>
+    </main>
+  </div>
 
-    <div id="qualifying" class="panel active">
-      <div class="summary" id="quali-summary"></div>
-      <table>
-        <thead>
-          <tr>
-            <th>Pos</th>
-            <th>Driver</th>
-            <th>Team</th>
-            <th>Predicted Lap</th>
-            <th>Gap</th>
-            <th>FP1 Δ</th>
-            <th>FP2 Δ</th>
-            <th>FP3 Δ</th>
-            <th>Quali Δ</th>
-            <th>Monaco History</th>
-            <th>Confidence</th>
-          </tr>
-        </thead>
-        <tbody id="quali-body"></tbody>
-      </table>
-    </div>
+  <div class="tip" id="tip" role="tooltip"></div>
 
-    <div id="race" class="panel">
-      <div class="summary" id="race-summary"></div>
-      <table>
-        <thead>
-          <tr>
-            <th>Pos</th>
-            <th>Driver</th>
-            <th>Team</th>
-            <th>Predicted Avg Lap</th>
-            <th>Gap</th>
-            <th>Grid → Race</th>
-            <th>Monaco History</th>
-            <th>Confidence</th>
-          </tr>
-        </thead>
-        <tbody id="race-body"></tbody>
-      </table>
-    </div>
-  </main>
-
-  <footer>
-    Predictions derived from last 5 GP sessions · Not official F1 data
-  </footer>
-
+  <!--BOOT_DATA-->
   <script>
+    let dashboard = null;
+    let selectedRound = null;
+    let selectedSession = null;
+
     function fmtLap(seconds) {
+      if (seconds == null || seconds !== seconds) return "—";
       const m = Math.floor(seconds / 60);
       const s = (seconds % 60).toFixed(3).padStart(6, "0");
       return m > 0 ? `${m}:${s}` : s;
     }
-
     function fmtGap(gap) {
-      if (gap === 0) return "—";
+      if (gap == null || gap === 0) return "—";
       return `+${gap.toFixed(3)}`;
     }
-
-    function posClass(pos) {
-      if (pos === 1) return "pos-1";
-      if (pos === 2) return "pos-2";
-      if (pos === 3) return "pos-3";
+    function fmtPct(p) { return `${(p * 100).toFixed(1)}%`; }
+    function posClass(p) {
+      if (p === 1) return "pos-1";
+      if (p === 2) return "pos-2";
+      if (p === 3) return "pos-3";
       return "";
     }
 
-    function driverRow(d, showGrid) {
-      const gridHtml = showGrid
-        ? `<td class="grid-delta ${d.grid_position > d.position ? "up" : d.grid_position < d.position ? "down" : ""}">
-             P${d.grid_position} → P${d.position}
-             ${d.grid_position !== d.position ? (d.grid_position > d.position ? " ▲" : " ▼") : ""}
-           </td>`
-        : "";
+    function statusTag(entry) {
+      if (entry.status === "completed") return '<span class="tag tag-done">Done</span>';
+      if (entry.status === "forecast") return '<span class="tag tag-forecast">Forecast</span>';
+      if (entry.available_sessions?.length) return '<span class="tag tag-live">Predict</span>';
+      if (entry.has_data) return '<span class="tag tag-soon">Partial</span>';
+      return '<span class="tag tag-soon">Upcoming</span>';
+    }
 
-      const lapField = showGrid ? d.predicted_avg_lap_time : d.predicted_lap_time;
-      const gapField = showGrid ? d.gap_to_leader : d.gap_to_pole;
-      const fp1 = d.monaco_fp1_gap != null ? fmtGap(d.monaco_fp1_gap) : "—";
-      const fp2 = d.monaco_fp2_gap != null ? fmtGap(d.monaco_fp2_gap) : "—";
-      const fp3 = d.monaco_fp3_gap != null ? fmtGap(d.monaco_fp3_gap) : "—";
-      const qd = d.monaco_quali_gap != null ? fmtGap(d.monaco_quali_gap) : "—";
-      const srcBadge = d.source === "observed"
-        ? `<span class="badge badge-HIGH">LIVE</span>`
-        : "";
-      const hist = d.monaco_history
-        ? `<td class="history-note" title="${d.monaco_history}">${d.monaco_history}</td>`
-        : `<td class="history-note">—</td>`;
-      const fpCols = showGrid ? "" : `<td class="gap">${fp1}</td><td class="gap">${fp2}</td><td class="gap">${fp3}</td><td class="gap">${qd}</td>`;
-      const histCol = hist;
-
-      return `<tr>
-        <td class="pos ${posClass(d.position)}">${d.position}</td>
-        <td>
-          <div class="driver-cell">
-            <div class="team-bar" style="background:${d.team_color}"></div>
-            <div>
-              <div class="acronym">${d.acronym}</div>
-              <div class="fullname">${d.full_name}</div>
-            </div>
+    function renderCalendar() {
+      const el = document.getElementById("calendar-list");
+      if (!dashboard?.calendar?.length) {
+        el.innerHTML = '<div class="empty">No calendar data</div>';
+        return;
+      }
+      el.innerHTML = dashboard.calendar.map(c => `
+        <button type="button" class="cal-item ${c.round === selectedRound ? "active" : ""}"
+          data-round="${c.round}" onclick="selectRound(${c.round})">
+          <div class="round">Round ${c.round}</div>
+          <div class="title">${c.name.replace(" Grand Prix", "")}</div>
+          <div class="tags">
+            ${c.is_sprint_weekend ? '<span class="tag tag-sprint">Sprint</span>' : ""}
+            ${statusTag(c)}
           </div>
-        </td>
-        <td>${d.team}</td>
-        <td class="lap-time">${fmtLap(lapField)}</td>
-        <td class="gap">${fmtGap(gapField)}</td>
-        ${fpCols}
-        ${gridHtml}
-        ${histCol}
-        <td>${srcBadge}<span class="badge badge-${d.confidence}">${d.confidence}</span></td>
-      </tr>`;
+        </button>`).join("");
     }
 
-    function renderSummary(containerId, leader, lapLabel, lapValue, runnerUp) {
-      document.getElementById(containerId).innerHTML = `
-        <div class="card">
-          <div class="label">Predicted ${leader.label}</div>
-          <div class="value" style="color:${leader.color}">${leader.acronym}</div>
-          <div class="sub">${leader.team}</div>
-        </div>
-        <div class="card">
-          <div class="label">${lapLabel}</div>
-          <div class="value lap-time">${fmtLap(lapValue)}</div>
-        </div>
-        <div class="card">
-          <div class="label">P2</div>
-          <div class="value" style="color:${runnerUp.color}">${runnerUp.acronym}</div>
-          <div class="sub">${runnerUp.team} · ${fmtGap(runnerUp.gap)}</div>
-        </div>
-        <div class="card">
-          <div class="label">Drivers</div>
-          <div class="value">${leader.total}</div>
-          <div class="sub">Modelled grid</div>
+    function renderWinChart(probs, maxBars = 10) {
+      const top = (probs || []).slice(0, maxBars);
+      if (!top.length) return '<div class="empty">No win probabilities</div>';
+      const maxP = top[0].win_probability || 1;
+      return top.map(d => `
+        <div class="prob-row">
+          <div style="font-weight:700;color:${d.team_color}">${d.acronym}</div>
+          <div class="prob-bar-wrap">
+            <div class="prob-bar" style="width:${(d.win_probability / maxP) * 100}%;background:${d.team_color}"></div>
+          </div>
+          <div class="prob-pct">${fmtPct(d.win_probability)}</div>
+        </div>`).join("");
+    }
+
+    function calendarEntry(round) {
+      return dashboard?.calendar?.find(c => c.round === round);
+    }
+
+    function sessionTabsHtml(active, avail, round) {
+      const entry = calendarEntry(round ?? selectedRound);
+      const tab = (key, label) => `<button class="tab ${active === key ? "active" : ""}"
+        ${!avail.includes(key) ? "disabled" : ""} onclick="selectSession('${key}')">${label}</button>`;
+      return `<div class="session-tabs">${tab("sprint", "Sprint")}${tab("race", "Grand Prix")}
+        ${entry?.has_insights ? `<button class="tab ${active === "insights" ? "active" : ""}"
+          onclick="selectSession('insights')">Strategy &amp; Sectors</button>` : ""}</div>`;
+    }
+
+    function renderDetail(data) {
+      const main = document.getElementById("main-content");
+      if (data.error || data.message) {
+        main.innerHTML = `
+          <h2 style="margin-bottom:0.5rem">${data.name || "Event"}</h2>
+          <p class="empty">${data.message || data.error}${data.frontier_round ? ` · Try <strong>Update from FastF1</strong> for round ${data.frontier_round}.` : ""}</p>`;
+        return;
+      }
+
+      const isResults = data.kind === "results";
+      const isPreWeekend = data.prediction_mode === "pre_weekend";
+      const preds = data.predictions || [];
+      const probs = data.win_probabilities || [];
+      const leader = preds[0];
+      const topProb = probs[0];
+      const avail = data.available_sessions || [];
+
+      const sessionTabs = sessionTabsHtml(data.session_key, avail, data.round);
+
+      const summary = `
+        <div class="summary">
+          <div class="card">
+            <div class="label">${isResults ? "Winner" : "Most likely winner"}</div>
+            <div class="value" style="color:${(topProb || leader)?.team_color}">${(topProb || leader)?.acronym}</div>
+            <div class="sub">${(topProb || leader)?.team || ""}${topProb ? " · " + fmtPct(topProb.win_probability) : ""}</div>
+          </div>
+          <div class="card">
+            <div class="label">${isResults ? "Finishing order" : "Predicted P1"}</div>
+            <div class="value" style="color:${leader?.team_color}">${leader?.acronym || "—"}</div>
+            <div class="sub">${data.session_key === "sprint" ? "Sprint" : "Race"}${isResults ? " · Official results" : ""}</div>
+          </div>
+          <div class="card">
+            <div class="label">Data through</div>
+            <div class="value" style="font-size:1rem">${data.data_through || "—"}</div>
+            <div class="sub">${data.location || ""}</div>
+          </div>
+          ${!isResults && !isPreWeekend && data.model ? `
+          <div class="card">
+            <div class="label">Simulations</div>
+            <div class="value">${(data.model.monte_carlo_simulations || 0).toLocaleString()}</div>
+            <div class="sub">σ = ${data.model.score_sigma ?? "—"}</div>
+          </div>` : ""}
+          ${isPreWeekend && data.model ? `
+          <div class="card">
+            <div class="label">Model</div>
+            <div class="value" style="font-size:1rem">Season form</div>
+            <div class="sub">${(data.model.monte_carlo_simulations || 0).toLocaleString()} sims · σ = ${data.model.score_sigma ?? "—"}</div>
+          </div>` : ""}
         </div>`;
+
+      const rows = preds.map(d => {
+        const lap = d.predicted_mean_lap;
+        const gap = lap != null && leader?.predicted_mean_lap != null
+          ? lap - leader.predicted_mean_lap : null;
+        return `<tr>
+          <td class="pos ${posClass(d.predicted_position)}">${d.predicted_position}</td>
+          <td>
+            <div class="driver-cell">
+              <div class="team-bar" style="background:${d.team_color}"></div>
+              <div>
+                <div class="acronym">${d.acronym}</div>
+                <div class="fullname">${d.full_name}</div>
+              </div>
+            </div>
+          </td>
+          <td>${d.team}</td>
+          <td>
+            <div class="prob-inline">
+              <div class="prob-bar-wrap">
+                <div class="prob-bar" style="width:${Math.max(d.win_probability * 100, isResults && d.win_probability ? 100 : 1)}%;background:${d.team_color}"></div>
+              </div>
+              <span class="prob-pct">${fmtPct(d.win_probability)}</span>
+            </div>
+          </td>
+          <td class="lap-time">${lap != null ? fmtLap(lap) : "—"}</td>
+          <td class="gap">${fmtGap(gap)}</td>
+          <td>${d.grid_position != null ? "P" + d.grid_position : "—"}</td>
+        </tr>`;
+      }).join("");
+
+      main.innerHTML = `
+        ${data.refresh_error ? `<div class="error-banner">Refresh warning: ${data.refresh_error}. Showing cached data.</div>` : ""}
+        <h2 style="margin-bottom:0.25rem">${data.name}${isResults ? '<span class="badge-results">RESULTS</span>' : ""}${isPreWeekend ? '<span class="badge-forecast">PRE-WEEKEND FORECAST</span>' : ""}</h2>
+        <p style="color:var(--muted);font-size:0.82rem;margin-bottom:1rem">${data.event || ""}</p>
+        ${sessionTabs}
+        ${summary}
+        ${!isResults ? `
+        <div class="prob-section">
+          <h3>Win probability</h3>
+          ${renderWinChart(probs)}
+        </div>` : ""}
+        <table>
+          <thead>
+            <tr>
+              <th>Pos</th><th>Driver</th><th>Team</th><th>Win %</th>
+              <th>${isResults ? "Session" : "Est. lap"}</th><th>Gap</th><th>Grid</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>`;
     }
 
-    function render(data) {
-      const q = data.qualifying;
-      const r = data.race;
-
-      const fpTag = data.monaco_fp_included
-        ? `<span>Monaco FP1–FP3 included</span>`
-        : `<span>Monaco FP: run fetch_monaco_fp.py</span>`;
-      const qualiTag = data.monaco_quali_included
-        ? `<span>Monaco 2026 Qualifying observed · pole: ${fmtLap(data.monaco_pole_base || 0)}</span>`
-        : `<span>Qualifying: predicted from practice</span>`;
-      const histTag = data.monaco_history_included
-        ? `<span>Monaco history 2023–2025 included</span>`
-        : `<span>Monaco history: run fetch_monaco_history.py</span>`;
-
-      document.getElementById("meta").innerHTML = `
-        <span>Generated: ${new Date(data.generated).toLocaleString()}</span>
-        <span>Source: ${data.data_source}</span>
-        ${fpTag}
-        ${qualiTag}
-        ${histTag}
-        <span>Recency: ${data.methodology.recency || ""}</span>
-      `;
-
-      renderSummary("quali-summary",
-        { acronym: q[0].acronym, team: q[0].team, color: q[0].team_color, label: "Pole", total: q.length },
-        "Pole Lap Time", q[0].predicted_lap_time,
-        { acronym: q[1].acronym, team: q[1].team, color: q[1].team_color, gap: q[1].gap_to_pole }
-      );
-
-      renderSummary("race-summary",
-        { acronym: r[0].acronym, team: r[0].team, color: r[0].team_color, label: "Winner", total: r.length },
-        "Leader Avg Lap", r[0].predicted_avg_lap_time,
-        { acronym: r[1].acronym, team: r[1].team, color: r[1].team_color, gap: r[1].gap_to_leader }
-      );
-
-      document.getElementById("quali-body").innerHTML = q.map(d => driverRow(d, false)).join("");
-      document.getElementById("race-body").innerHTML = r.map(d => driverRow(d, true)).join("");
+    function updateMeta(extra) {
+      const parts = [];
+      if (dashboard?.generated) {
+        parts.push(`<span>Predictions: ${new Date(dashboard.generated).toLocaleString()}</span>`);
+      }
+      if (dashboard?.season_fetched) {
+        parts.push(`<span>Data fetched: ${new Date(dashboard.season_fetched).toLocaleString()}</span>`);
+      }
+      if (dashboard?.frontier_round) {
+        parts.push(`<span>Next on calendar: R${dashboard.frontier_round}</span>`);
+      }
+      if (extra) parts.push(`<span>${extra}</span>`);
+      document.getElementById("meta").innerHTML = parts.join("");
     }
 
-    async function loadData() {
-      document.getElementById("quali-body").innerHTML = `<tr><td colspan="11" class="loading">Loading predictions…</td></tr>`;
+    // Round details are cached in the page, so going back to a round is instant.
+    const detailCache = new Map();
+    function loadRound(round, session) {
+      const key = `${round}|${session || ""}`;
+      if (!detailCache.has(key)) {
+        const params = new URLSearchParams({ round });
+        if (session) params.set("session", session);
+        const p = fetch(`/api/race?${params}`).then(res => res.json());
+        p.catch(() => detailCache.delete(key));
+        detailCache.set(key, p);
+      }
+      return detailCache.get(key);
+    }
+
+    let viewToken = 0;   // ignore responses for a view the user has already left
+
+    async function selectRound(round, session = null) {
+      selectedRound = round;
+      renderCalendar();
+      const entry = calendarEntry(round);
+      if (session === "insights" && !entry?.has_insights) session = null;
+      selectedSession = session || entry?.default_session;
+      if (selectedSession === "insights") return showInsights(round);
+      const token = ++viewToken;
+      const pending = loadRound(round, selectedSession);
+      const timer = setTimeout(() => {
+        if (token === viewToken) document.getElementById("main-content").innerHTML = '<div class="loading">Loading…</div>';
+      }, 120);
       try {
-        const res = await fetch("/api/predictions");
-        const data = await res.json();
-        render(data);
-      } catch (e) {
-        document.getElementById("quali-body").innerHTML = `<tr><td colspan="11" class="loading">Failed to load: ${e.message}</td></tr>`;
+        const detail = await pending;
+        if (token !== viewToken) return;
+        if (detail.session_key) selectedSession = detail.session_key;
+        renderDetail(detail);
+        if (entry?.has_insights) (window.requestIdleCallback || setTimeout)(() => fetchInsights(round));
+      } finally {
+        clearTimeout(timer);
       }
     }
 
-    document.querySelectorAll(".tab").forEach(tab => {
-      tab.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-        tab.classList.add("active");
-        document.getElementById(tab.dataset.panel).classList.add("active");
+    async function selectSession(session) {
+      if (!selectedRound) return;
+      await selectRound(selectedRound, session);
+    }
+
+    // ---------- Strategy & Sectors data ----------
+    const insightsCache = new Map();
+    function fetchInsights(round) {
+      if (!insightsCache.has(round)) {
+        const p = fetch(`/api/insights?round=${round}`).then(async res => {
+          const body = await res.json();
+          if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+          return body;
+        });
+        p.catch(() => insightsCache.delete(round));
+        insightsCache.set(round, p);
+      }
+      return insightsCache.get(round);
+    }
+
+    async function showInsights(round) {
+      const token = ++viewToken;
+      const entry = calendarEntry(round);
+      const main = document.getElementById("main-content");
+      main.innerHTML = `
+        <h2 style="margin-bottom:0.25rem">${esc(entry.name)}<span class="badge-forecast">PRE-RACE MODEL</span></h2>
+        <p style="color:var(--muted);font-size:0.82rem;margin-bottom:1rem">Qualifying sectors, tyre degradation and race strategy as they stood before the race</p>
+        ${sessionTabsHtml("insights", entry.available_sessions || [], round)}
+        <div id="insights-root"><div class="loading">Loading strategy and sector data…</div></div>`;
+      try {
+        const data = await fetchInsights(round);
+        if (token !== viewToken) return;
+        renderInsights(data);
+      } catch (e) {
+        if (token !== viewToken) return;
+        document.getElementById("insights-root").innerHTML =
+          `<div class="notice">Strategy &amp; Sectors data is unavailable.<br>${esc(e.message)}</div>`;
+      }
+    }
+
+    function setButtonsBusy(busy, label) {
+      for (const id of ["recompute-btn", "fetch-btn", "fetch-full-btn"]) {
+        const el = document.getElementById(id);
+        if (el) {
+          el.disabled = busy;
+          if (busy && label) el.dataset.prev = el.textContent;
+          if (busy && id === "fetch-btn" && label === "fetch") el.textContent = "Updating…";
+          if (busy && id === "fetch-full-btn" && label === "full") el.textContent = "Syncing…";
+          if (busy && id === "recompute-btn" && label === "predict") el.textContent = "Refreshing…";
+        }
+      }
+    }
+
+    function resetButtons() {
+      const labels = {
+        "recompute-btn": "Refresh predictions",
+        "fetch-btn": "Update from FastF1",
+        "fetch-full-btn": "Sync all sessions",
+      };
+      for (const [id, text] of Object.entries(labels)) {
+        const el = document.getElementById(id);
+        if (el) { el.disabled = false; el.textContent = text; }
+      }
+    }
+
+    async function applyDashboardResponse(dash, metaNote) {
+      dashboard = dash;
+      detailCache.clear();
+      insightsCache.clear();
+      updateMeta(metaNote || "");
+      renderCalendar();
+      const round = selectedRound ?? dashboard.default_round;
+      const entry = dashboard.calendar.find(c => c.round === round);
+      selectedSession = selectedSession || entry?.default_session;
+      await selectRound(round, selectedSession);
+    }
+
+    async function loadDashboard() {
+      setButtonsBusy(true, "predict");
+      try {
+        const res = await fetch("/api/dashboard");
+        await applyDashboardResponse(await res.json(), "");
+      } finally {
+        resetButtons();
+      }
+    }
+
+    async function recomputePredictions() {
+      setButtonsBusy(true, "predict");
+      try {
+        const res = await fetch("/api/dashboard?recompute=1");
+        await applyDashboardResponse(await res.json(), "Predictions recomputed from cache");
+      } finally {
+        resetButtons();
+      }
+    }
+
+    async function updateFromFastF1(fullSync) {
+      setButtonsBusy(true, fullSync ? "full" : "fetch");
+      try {
+        const q = fullSync ? "fetch=full" : "fetch=incremental";
+        const res = await fetch(`/api/dashboard?${q}`);
+        const dash = await res.json();
+        const note = fullSync
+          ? "Full session re-sync from FastF1"
+          : "Incremental FastF1 update (latest round)";
+        await applyDashboardResponse(dash, note);
+      } finally {
+        resetButtons();
+      }
+    }
+
+    function prefetchInsights() {
+      const entry = calendarEntry(selectedRound);
+      if (entry?.has_insights) fetchInsights(entry.round);
+    }
+
+    // First paint: the server inlines the calendar and the default round, so no request is needed.
+    (function start() {
+      const el = document.getElementById("boot-data");
+      let boot = null;
+      try { boot = el && JSON.parse(el.textContent); } catch (e) { boot = null; }
+      if (!boot?.dashboard?.calendar?.length || !boot.detail) { loadDashboard(); return; }
+      dashboard = boot.dashboard;
+      selectedRound = boot.detail.round;
+      selectedSession = boot.detail.session_key;
+      detailCache.set(`${selectedRound}|${selectedSession || ""}`, Promise.resolve(boot.detail));
+      updateMeta("");
+      renderCalendar();
+      renderDetail(boot.detail);
+    })();
+    // Fetch the heavier tab's data once the page is idle, so opening it is instant.
+    (window.requestIdleCallback || (cb => setTimeout(cb, 200)))(prefetchInsights);
+
+    // ---------- Strategy & Sectors tab ----------
+    const SECTORS = ["s1", "s2", "s3"];
+    const COMPOUND_NAME = { SOFT: "Soft", MEDIUM: "Medium", HARD: "Hard", INTERMEDIATE: "Intermediate" };
+    const COMPOUND_VAR = { SOFT: "--c-soft", MEDIUM: "--c-medium", HARD: "--c-hard", INTERMEDIATE: "--c-inter" };
+    const ui = { sectorView: "actual", scenario: "expected", team: null, maxAge: 70 };
+
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+    const sec = v => (v == null ? "—" : v.toFixed(3));
+    const signed = (v, d = 3) => (v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d));
+
+    function card(label, value, sub, color) {
+      return `<div class="card"><div class="label">${label}</div>
+        <div class="value"${color ? ` style="color:${color}"` : ""}>${value}</div>
+        ${sub ? `<div class="sub">${sub}</div>` : ""}</div>`;
+    }
+
+    function driverCell(d) {
+      return `<div class="driver-cell"><div class="team-bar" style="background:${d.team_color}"></div>
+        <div><div class="acronym">${esc(d.acronym)}</div><div class="fullname">${esc(d.team)}</div></div></div>`;
+    }
+
+    function seqStep(strength) {            // 0 = far from the fastest, 1 = fastest
+      return `var(--seq-${Math.max(0, Math.min(4, Math.round(strength * 4)))})`;
+    }
+
+    function sectorTable(S) {
+      const view = ui.sectorView;
+      const rows = S.drivers.filter(d => (view === "error" ? d.error : d[view]));
+      if (!rows.length) return `<div class="notice">No ${view} sector data yet.</div>`;
+
+      let body;
+      if (view === "error") {
+        const max = Math.max(...rows.flatMap(d => SECTORS.map(k => Math.abs(d.error[k])))) || 1;
+        body = rows.map(d => {
+          const cells = SECTORS.map(k => {
+            const e = d.error[k], a = Math.min(1, Math.abs(e) / max);
+            const col = e >= 0 ? "var(--div-pos)" : "var(--div-neg)";
+            return `<td class="heat num" style="background:color-mix(in srgb, ${col} ${Math.round(a * 100)}%, var(--div-mid))"
+              data-tip="${esc(d.acronym)} ${k.toUpperCase()}\nPredicted ${sec(d.predicted[k])}\nActual ${sec(d.actual[k])}\nActual was ${Math.abs(e).toFixed(3)}s ${e >= 0 ? "faster" : "slower"} than predicted">
+              <span class="t">${signed(e)}</span></td>`;
+          }).join("");
+          return `<tr><td class="pos">${d.position ?? "—"}</td><td>${driverCell(d)}</td>${cells}
+            <td class="r num">${fmtLap(d.predicted.lap)}</td><td class="r num">${d.actual.lap ? fmtLap(d.actual.lap) : "—"}</td>
+            <td class="r num">${signed(d.error.lap)}</td></tr>`;
+        }).join("");
+        return `<div class="scroll-x"><table><thead><tr><th>Pos</th><th>Driver</th>
+          <th class="r">S1 error</th><th class="r">S2 error</th><th class="r">S3 error</th>
+          <th class="r">Predicted lap</th><th class="r">Actual lap</th><th class="r">Lap error</th></tr></thead>
+          <tbody>${body}</tbody></table></div>
+          <div class="legend"><span><span class="sw" style="background:var(--div-pos)"></span>Driver beat the pre-qualifying prediction</span>
+          <span><span class="sw" style="background:var(--div-mid)"></span>On prediction</span>
+          <span><span class="sw" style="background:var(--div-neg)"></span>Driver was slower than predicted</span></div>`;
+      }
+
+      const maxGap = {};
+      SECTORS.forEach(k => {
+        const gaps = rows.map(d => d[view].gaps[k]).sort((a, b) => a - b);
+        maxGap[k] = gaps[Math.floor(gaps.length * 0.9)] || 1;   // 90th pct so one outlier can't flatten the scale
       });
+      body = rows.map(d => {
+        const v = d[view];
+        const cells = SECTORS.map(k => {
+          const gap = v.gaps[k], strength = 1 - Math.min(1, gap / maxGap[k]);
+          const trend = Object.entries(d.trend).map(([n, t]) => `${n} ${sec(t[SECTORS.indexOf(k)])}`).join("\n");
+          return `<td class="heat num${gap === 0 ? " best" : ""}" style="background:${seqStep(strength)}"
+            data-tip="${esc(d.acronym)} ${k.toUpperCase()} · rank ${v.ranks[k]}\n${trend}">
+            <span class="t">${sec(v[k])}</span><span class="g">${gap === 0 ? "fastest" : "+" + gap.toFixed(3)}</span></td>`;
+        }).join("");
+        const tail = view === "actual"
+          ? `<td class="r num">${fmtLap(v.ideal)}</td><td class="r num">${v.lap ? fmtLap(v.lap) : "—"}</td>
+             <td class="r num">${v.left == null ? "—" : v.left === 0 ? "0.000" : "+" + v.left.toFixed(3)}</td>`
+          : `<td class="r num">${fmtLap(v.lap)}</td>
+             <td class="r num">${d.actual && d.actual.lap ? fmtLap(d.actual.lap) : "—"}</td>
+             <td class="r num">${d.error ? signed(d.error.lap) : "—"}</td>`;
+        return `<tr><td class="pos">${d.position ?? "—"}</td><td>${driverCell(d)}</td>${cells}${tail}</tr>`;
+      }).join("");
+      const head = view === "actual"
+        ? `<th class="r">Ideal lap</th><th class="r">Best lap</th><th class="r">Left on table</th>`
+        : `<th class="r">Predicted lap</th><th class="r">Actual lap</th><th class="r">Error</th>`;
+      return `<div class="scroll-x"><table><thead><tr><th>Pos</th><th>Driver</th>
+        <th class="r">Sector 1</th><th class="r">Sector 2</th><th class="r">Sector 3</th>${head}</tr></thead>
+        <tbody>${body}</tbody></table></div>
+        <div class="legend"><span>Gap to fastest in sector: far
+          <span class="ramp">${[0, 1, 2, 3, 4].map(i => `<i style="background:var(--seq-${i})"></i>`).join("")}</span>close</span>
+          <span>★ fastest in that sector</span><span>Hover a cell for the driver's FP1 → qualifying times</span></div>`;
+    }
+
+    function degChart(T) {
+      const W = 520, H = 250, m = { l: 40, r: 64, t: 10, b: 34 };
+      const maxAge = ui.maxAge, comps = ["SOFT", "MEDIUM", "HARD"];
+      const loss = (c, age) => {
+        const p = T.compounds[c], over = age - p.life_laps;
+        return p.pace_offset + p.deg_per_lap * age + (over > 0 ? 0.02 * over * over : 0);
+      };
+      const maxY = 4;
+      const x = a => m.l + (a / maxAge) * (W - m.l - m.r);
+      const y = v => H - m.b - (Math.min(v, maxY) / maxY) * (H - m.t - m.b);
+      let g = "";
+      for (let v = 0; v <= maxY; v++) {
+        g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)" stroke-width="1"/>
+              <text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">+${v}s</text>`;
+      }
+      for (let a = 0; a <= maxAge; a += 10) g += `<text x="${x(a)}" y="${H - m.b + 16}" text-anchor="middle">${a}</text>`;
+      g += `<text x="${(m.l + W - m.r) / 2}" y="${H - 2}" text-anchor="middle">Tyre age (laps)</text>`;
+      let lines = "", ends = [];
+      comps.forEach(c => {
+        const pts = [];
+        for (let a = 0; a <= maxAge; a++) { const v = loss(c, a); if (v > maxY) break; pts.push([a, v]); }
+        const col = `var(${COMPOUND_VAR[c]})`;
+        lines += `<polyline fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" points="${pts.map(p => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(" ")}"/>`;
+        const life = T.compounds[c].life_laps;
+        if (life <= maxAge && loss(c, life) <= maxY) {
+          lines += `<circle cx="${x(life)}" cy="${y(loss(c, life))}" r="4.5" fill="${col}" stroke="var(--surface)" stroke-width="2"/>`;
+        }
+        const last = pts[pts.length - 1];
+        ends.push({ c, x: x(last[0]), y: y(last[1]) });
+      });
+      ends.sort((a, b) => a.y - b.y);
+      for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
+      const labels = ends.map(e => `<text class="lbl" x="${Math.min(e.x + 8, W - m.r + 6)}" y="${e.y + 4}">${COMPOUND_NAME[e.c]}</text>`).join("");
+      return `<svg class="chart" id="deg-chart" viewBox="0 0 ${W} ${H}" role="img"
+        aria-label="Estimated lap-time loss by tyre age for soft, medium and hard tyres">
+        ${g}${lines}${labels}
+        <line id="deg-cross" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="var(--muted)" stroke-width="1" visibility="hidden"/>
+        <rect id="deg-hit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/>
+      </svg>`;
+    }
+
+    function tyreSection(T) {
+      const rows = ["SOFT", "MEDIUM", "HARD"].map(c => {
+        const p = T.compounds[c];
+        return `<tr><td><span class="sw" style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(${COMPOUND_VAR[c]});margin-right:.4rem"></span>${COMPOUND_NAME[c]}</td>
+          <td class="r num">${p.deg_per_lap.toFixed(3)}</td><td class="r num">${p.life_laps}</td>
+          <td class="r num">${p.pace_offset ? "+" + p.pace_offset.toFixed(2) : "ref"}</td>
+          <td><span class="badge badge-${p.confidence}" data-tip="${esc(p.source)}\nLife: ${esc(p.life_source)}\nPace gap: ${esc(p.offset_source)}">${p.confidence}</span></td></tr>`;
+      }).join("");
+      const maxIdx = Math.max(...T.teams.map(t => Math.abs(t.index - 1)), 0.01);
+      const teams = T.teams.map(t => {
+        const d = t.index - 1, w = Math.abs(d) / maxIdx * 50;
+        const style = d < 0 ? `right:50%;width:${w}%;background:var(--div-pos);border-radius:4px 0 0 4px`
+                            : `left:50%;width:${w}%;background:var(--div-neg);border-radius:0 4px 4px 0`;
+        return `<tr data-tip="${esc(t.team)}\nWear ${Math.abs(d * 100).toFixed(0)}% ${d < 0 ? "lower" : "higher"} than the field\n${t.stints} race stints">
+          <td style="white-space:nowrap">${esc(t.team)}</td>
+          <td style="width:55%"><div style="position:relative;height:14px;border-left:0">
+            <div style="position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--border)"></div>
+            <div style="position:absolute;top:0;bottom:0;${style}"></div></div></td>
+          <td class="r num">${signed(d * 100, 0)}%</td></tr>`;
+      }).join("");
+      const runs = T.long_runs.length
+        ? T.long_runs.map(r => `<tr><td>${esc(r.driver)}</td><td>${COMPOUND_NAME[r.compound]}</td><td>${r.session}</td>
+            <td class="r num">${r.laps}</td><td class="r num">${signed(r.deg_per_lap)}</td></tr>`).join("")
+        : `<tr><td colspan="5">No steady long runs found.</td></tr>`;
+      return `<div class="two-col">
+        <div class="chart-card"><h3>Lap-time loss as the tyre ages</h3>
+          <div class="cap">Seconds slower than a new soft, race trim. The dot marks the estimated end of useful life. Hover the confidence badge for sources.</div>
+          ${degChart(T)}
+          <table style="margin-top:.8rem"><thead><tr><th>Compound</th><th class="r">Deg s/lap</th><th class="r">Life (laps)</th>
+            <th class="r">Pace gap</th><th>Confidence</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <div>
+          <div class="chart-card"><h3>Team tyre wear vs the field</h3>
+            <div class="cap">From race stints at ${T.prior_races.length ? esc(T.prior_races.join(", ")) : "earlier rounds"}. Left of centre is kinder on tyres.</div>
+            ${T.teams.length ? `<table><tbody>${teams}</tbody></table>` : `<div class="cap">No earlier race this season to compare teams on.</div>`}</div>
+          <div class="chart-card" style="margin-top:1rem"><h3>Cleanest long runs this weekend</h3>
+            <div class="cap">Fuel-corrected, from practice and any sprint. Single runs are noisy; the rates above use the median.</div>
+            <table><thead><tr><th>Driver</th><th>Tyre</th><th>Session</th><th class="r">Laps</th><th class="r">Deg s/lap</th></tr></thead>
+            <tbody>${runs}</tbody></table></div>
+        </div></div>`;
+    }
+
+    function weatherSection(Wx) {
+      if (!Wx.sessions.length) return `<div class="notice">No weather readings for this weekend yet.</div>`;
+      const cards = Wx.sessions.map(s => card(
+        s.session,
+        `${s.track_temp.mean.toFixed(0)}°C <span style="font-size:.8rem;color:var(--muted);font-weight:400">track</span>`,
+        [s.air_temp ? `Air ${s.air_temp.mean.toFixed(0)}°C` : "", s.humidity != null ? `humidity ${Math.round(s.humidity)}%` : "",
+         s.rain_share > 0 ? `rain in ${Math.max(1, Math.round(s.rain_share * 100))}% of readings` : "dry"].filter(Boolean).join(" · ")
+      )).join("");
+      const notice = Wx.rain_risk_notice
+        ? card("FIA race-day notice", `<span style="font-size:1rem">${esc(Wx.rain_risk_notice)}</span>`, "Issued before the start")
+        : "";
+      return `<div class="weather">${cards}${notice}</div>`;
+    }
+
+    function strategyBody(St) {
+      const team = St.teams.find(t => t.team === ui.team) || St.teams[0];
+      const sc = St.scenarios.find(s => s.id === ui.scenario);
+      const res = team.scenarios[sc.id];
+      const plans = res.plans.map((p, i) => {
+        const segs = p.stints.map(s => `<div class="stint c-${s.compound}" style="flex:${s.laps} 1 0"
+          data-tip="${COMPOUND_NAME[s.compound]}\nLaps ${s.from}–${s.to} (${s.laps} laps)">${s.compound[0]} ${s.laps}</div>`).join("");
+        const pits = p.pit_laps.length ? `Pit lap ${p.pit_laps.join(" and ")}` : "No stop";
+        return `<div class="plan"><div><div class="code">${i === 0 ? "Fastest" : "Option " + (i + 1)}</div>
+            <div class="meta2">${p.stops} stop${p.stops === 1 ? "" : "s"}</div></div>
+          <div class="bar">${segs}</div>
+          <div class="delta"><span class="num">${i === 0 ? "—" : "+" + p.delta.toFixed(1) + "s"}</span><div class="meta2">${pits}</div></div></div>`;
+      }).join("");
+      const u = res.undercut;
+      const undercut = u
+        ? card("Undercut", `${signed(u.at_pit_lap, 2)}s`,
+            `Gained by stopping one lap before a rival at the planned stop (${COMPOUND_NAME[u.from]} → ${COMPOUND_NAME[u.to]}). Five laps earlier it is ${signed(u.five_laps_early, 2)}s.`)
+        : card("Undercut", "n/a", "Stop timing is set by the track drying, not by tyre wear.");
+      const drivers = team.drivers.map(d => esc(d.acronym) + (d.grid ? ` P${d.grid}` : "")).join(" · ");
+      const lineup = team.drivers.some(d => d.grid) ? `Starting ${drivers}.` : `Drivers ${drivers}.`;
+      return `<div class="chart-card">
+          <h3>${esc(team.team)} — ${esc(sc.label)}</h3>
+          <div class="cap">${esc(sc.note)} ${lineup}</div>
+          ${plans}
+          <div class="axis-laps"><span>Lap 1</span><span>Lap ${Math.round(St.race_laps / 2)}</span><span>Lap ${St.race_laps}</span></div>
+          <div class="legend">${["SOFT", "MEDIUM", "HARD", "INTERMEDIATE"].map(c =>
+            `<span><span class="sw c-${c}"></span>${c[0]} = ${COMPOUND_NAME[c]}</span>`).join("")}
+            <span>Number = laps in the stint</span></div>
+        </div>
+        <div class="callouts">
+          ${undercut}
+          ${card("Pit-stop cost", `${team.pit_loss.toFixed(1)}s`, "Estimated time lost per green-flag stop for this team.")}
+          ${card("Safety-car window", `Lap ${St.safety_car.hard_to_flag_from_lap}+`,
+            `A hard fitted from this lap should reach the flag; a medium from lap ${St.safety_car.medium_to_flag_from_lap}.`)}
+        </div>`;
+    }
+
+    function renderInsights(D) {
+      const S = D.sectors, sum = S.summary, St = D.strategy;
+      ui.maxAge = Math.max(40, Math.ceil(St.race_laps * 0.9 / 10) * 10);
+      ui.sectorView = S.has_qualifying ? "actual" : "predicted";
+      if (!St.scenarios.some(s => s.id === ui.scenario)) ui.scenario = "expected";
+      if (!St.teams.some(t => t.team === ui.team)) {
+        ui.team = (St.teams.find(t => t.drivers.some(d => d.grid === 1)) || St.teams[0]).team;
+      }
+      const lead = S.leadup_sessions.join(", ") || "practice";
+      const comps = Object.values(D.tyres.compounds);
+      const lowConf = comps.every(c => c.confidence === "LOW");
+      const err = sum.prediction_error;
+      const hasErr = S.has_qualifying && !!err;
+      const kings = sum.sector_kings ? SECTORS.map(k => `${k.toUpperCase()} ${esc(sum.sector_kings[k])}`).join(" · ") : "";
+      const cards = [
+        sum.field_ideal_lap ? card("Best possible lap", fmtLap(sum.field_ideal_lap), `Fastest sectors combined: ${kings}`) : "",
+        sum.pole && sum.field_ideal_lap ? card("Pole vs best possible", "+" + (sum.pole.lap - sum.field_ideal_lap).toFixed(3) + "s", `${esc(sum.pole.acronym)} ${fmtLap(sum.pole.lap)}`) : "",
+        sum.most_left ? card("Most time left on table", esc(sum.most_left.acronym), `${sum.most_left.left.toFixed(3)}s between best lap and own ideal lap`) : "",
+        sum.predicted_pole ? card("Predicted pole", esc(sum.predicted_pole.acronym), `${fmtLap(sum.predicted_pole.lap)} forecast from ${esc(lead)}`) : "",
+        err ? card("Sector model accuracy", `±${err.sector_mae.toFixed(3)}s`, `Average miss per sector, pre-qualifying prediction vs qualifying (${err.drivers} drivers). ±${err.lap_mae.toFixed(3)}s per lap.`) : "",
+      ].join("");
+
+      document.getElementById("insights-root").innerHTML = `
+        <div class="summary">${cards}</div>
+
+        <div class="section"><h2>Qualifying sector times</h2>
+          <p class="lede">Each driver's fastest sector, and the lap they would have set by joining their three best sectors.
+            "Predicted" is what the model forecast from ${esc(lead)} alone${hasErr ? "; \"Model error\" compares it with what happened" : ""}.${S.wet_qualifying ? " Qualifying was wet, so the dry-track forecast is shown for reference only and is not scored against it." : ""}</p>
+          <div class="controls"><div class="seg" id="sector-view">
+            ${S.has_qualifying ? `<button data-v="actual">Observed</button>` : ""}
+            <button data-v="predicted">Predicted before qualifying</button>
+            ${hasErr ? `<button data-v="error">Model error</button>` : ""}
+          </div></div>
+          <div id="sector-table"></div></div>
+
+        <div class="section"><h2>Tyre degradation</h2>
+          <p class="lede">How much lap time each compound loses per lap of age. ${lowConf
+            ? "This weekend gave too few clean long runs, so the rates lean on race stints from earlier rounds. Treat them as low confidence."
+            : "Rates blend this weekend's long runs with race stints from earlier rounds; the badge shows how much weekend data backs each compound."}</p>
+          ${tyreSection(D.tyres)}</div>
+
+        <div class="section"><h2>Weather so far</h2>
+          <p class="lede">Conditions measured in each session this weekend.${D.weather.expected_from ? ` The expected race track temperature is taken from ${esc(D.weather.expected_from)}.` : ""}</p>
+          ${weatherSection(D.weather)}</div>
+
+        <div class="section"><h2>Race strategy by conditions</h2>
+          <p class="lede">Fastest stint plans over ${St.race_laps} laps on total race time. Track position and traffic are not simulated${St.track_position
+            ? ", and overtaking is hard here, so prefer the plan with fewer stops when the gap is small" : ""}.</p>
+          <div class="controls">
+            <div class="seg" id="scenario-pick">${St.scenarios.map(s => `<button data-v="${s.id}">${esc(s.label)}</button>`).join("")}</div>
+            <label for="team-pick">Team</label>
+            <select class="pick" id="team-pick">${St.teams.map(t => `<option${t.team === ui.team ? " selected" : ""}>${esc(t.team)}</option>`).join("")}</select>
+          </div>
+          <div id="strategy-body"></div></div>
+
+        <details class="assume"><summary>Model assumptions</summary><ul>${D.assumptions.map(a => `<li>${esc(a)}</li>`).join("")}</ul></details>`;
+
+      const drawSectors = () => {
+        document.getElementById("sector-table").innerHTML = sectorTable(S);
+        document.querySelectorAll("#sector-view button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === ui.sectorView));
+      };
+      const drawStrategy = () => {
+        document.getElementById("strategy-body").innerHTML = strategyBody(St);
+        document.querySelectorAll("#scenario-pick button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === ui.scenario));
+      };
+      document.getElementById("sector-view").addEventListener("click", e => {
+        if (e.target.dataset.v) { ui.sectorView = e.target.dataset.v; drawSectors(); }
+      });
+      document.getElementById("scenario-pick").addEventListener("click", e => {
+        if (e.target.dataset.v) { ui.scenario = e.target.dataset.v; drawStrategy(); }
+      });
+      document.getElementById("team-pick").addEventListener("change", e => { ui.team = e.target.value; drawStrategy(); });
+      drawSectors();
+      drawStrategy();
+      wireDegChart(D.tyres);
+    }
+
+    // ---------- tooltips ----------
+    const tip = document.getElementById("tip");
+    function placeTip(x, y) {
+      tip.style.display = "block";
+      const r = tip.getBoundingClientRect();
+      tip.style.left = Math.min(x + 14, window.innerWidth - r.width - 8) + "px";
+      tip.style.top = Math.min(y + 14, window.innerHeight - r.height - 8) + "px";
+    }
+    document.addEventListener("mousemove", e => {
+      const el = e.target.closest && e.target.closest("[data-tip]");
+      if (el) { tip.textContent = el.dataset.tip; placeTip(e.clientX, e.clientY); }
+      else if (!e.target.closest || !e.target.closest("#deg-hit")) tip.style.display = "none";
     });
 
-    loadData();
+    function wireDegChart(T) {
+      const svg = document.getElementById("deg-chart"), hit = document.getElementById("deg-hit"), cross = document.getElementById("deg-cross");
+      if (!svg) return;
+      const x0 = +hit.getAttribute("x"), w = +hit.getAttribute("width"), maxAge = ui.maxAge;
+      hit.addEventListener("mousemove", e => {
+        const box = svg.getBoundingClientRect(), vx = (e.clientX - box.left) * (svg.viewBox.baseVal.width / box.width);
+        const age = Math.max(0, Math.min(maxAge, Math.round((vx - x0) / w * maxAge)));
+        const cx = x0 + age / maxAge * w;
+        cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.setAttribute("visibility", "visible");
+        tip.textContent = `Tyre age ${age} laps\n` + ["SOFT", "MEDIUM", "HARD"].map(c => {
+          const p = T.compounds[c], over = age - p.life_laps;
+          const v = p.pace_offset + p.deg_per_lap * age + (over > 0 ? 0.02 * over * over : 0);
+          return `${COMPOUND_NAME[c]} +${v.toFixed(2)}s${over > 0 ? " (past life)" : ""}`;
+        }).join("\n");
+        placeTip(e.clientX, e.clientY);
+      });
+      hit.addEventListener("mouseleave", () => { cross.setAttribute("visibility", "hidden"); tip.style.display = "none"; });
+    }
   </script>
 </body>
 </html>

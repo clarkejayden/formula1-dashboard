@@ -11,6 +11,10 @@ import urllib.parse
 import urllib.request
 from collections import defaultdict
 from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT_PATH = ROOT / "data" / "analysis_raw.json"
 
 BASE = "https://api.openf1.org/v1"
 REQUEST_DELAY = 0.35  # seconds between API calls to avoid 429
@@ -74,6 +78,44 @@ def fetch_laps(session_key):
 
 def fetch_stints(session_key):
     return api_get("/stints", {"session_key": session_key})
+
+
+def fetch_weather(meeting_key):
+    return api_get("/weather", {"meeting_key": meeting_key})
+
+
+def fetch_race_control(session_key):
+    return api_get("/race_control", {"session_key": session_key})
+
+
+def attach_tyres(stints, laps):
+    """Join stints onto laps.
+
+    OpenF1 /laps carries no tyre fields, so each lap gets `stint`, `compound`
+    and `tyre_life` (laps the set had done before this lap) from the /stints
+    record covering its lap number. Laps outside any stint keep None.
+    """
+    by_driver = defaultdict(list)
+    for st in stints or []:
+        if st.get("lap_start") is None or st.get("lap_end") is None:
+            continue
+        by_driver[st["driver_number"]].append(st)
+    out = []
+    for lap in laps or []:
+        lap = dict(lap)
+        lap.setdefault("stint", None)
+        lap.setdefault("compound", None)
+        lap.setdefault("tyre_life", None)
+        n = lap.get("lap_number")
+        if n is not None:
+            for st in by_driver.get(lap.get("driver_number"), []):
+                if st["lap_start"] <= n <= st["lap_end"]:
+                    lap["stint"] = st.get("stint_number")
+                    lap["compound"] = st.get("compound")
+                    lap["tyre_life"] = (st.get("tyre_age_at_start") or 0) + n - st["lap_start"]
+                    break
+        out.append(lap)
+    return out
 
 
 def fetch_session_result(session_key):
@@ -187,13 +229,18 @@ def stint_degradation(stints, laps):
     deg = defaultdict(list)
     laps_by_stint = defaultdict(list)
     for lap in laps:
-        if lap.get("lap_duration") and lap.get("stint") and not lap.get("is_pit_out_lap"):
+        if lap.get("lap_duration") and lap.get("stint") is not None and not lap.get("is_pit_out_lap"):
             dur = parse_lap_time(lap["lap_duration"])
             if dur and 30 < dur < 200:
                 key = (lap["driver_number"], lap["stint"])
                 laps_by_stint[key].append((lap.get("tyre_life", 0), dur, lap.get("compound")))
 
     for (dn, stint), lap_data in laps_by_stint.items():
+        if len(lap_data) < 5:
+            continue
+        # drop traffic / safety-car / cool-down laps before fitting
+        median = statistics.median(x[1] for x in lap_data)
+        lap_data = [x for x in lap_data if x[1] <= median * 1.05]
         if len(lap_data) < 5:
             continue
         lap_data.sort(key=lambda x: x[0])
@@ -263,6 +310,7 @@ def main():
             results_raw = fetch_session_result(sk) if (is_race or is_quali) else []
             pits_raw = fetch_pit(sk) if is_race else []
 
+            laps_raw = attach_tyres(stints_raw, laps_raw)
             lap_analysis = analyze_laps(laps_raw, drivers_map)
             deg = stint_degradation(stints_raw, laps_raw)
 
@@ -364,9 +412,8 @@ def main():
 
     # Car telemetry omitted (OpenF1 car_data is high-volume); infer style from sector/speed-trap deltas
 
-    out_path = "/Users/jaydenclarke/formula1-dashboard/data/analysis_raw.json"
-    import os
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    out_path = OUT_PATH
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     # convert defaultdicts
     def dd_to_dict(d):
         if isinstance(d, defaultdict):
